@@ -47,7 +47,26 @@ capture; rc=$?
 check "exits 1" test "$rc" = 1
 check "no frame" test "$(count 'wide_*Z.jpg')" = 0
 check "no shot taken" bash -c "! grep -v -- '--list-cameras' '$STUB_CALLS' | grep -q -- '-o '"
-check "logged" grep -q 'SKIPPED: CAMERA=i2c@7' "$LOG_FILE"
+check "logged as a failed capture, so the camera watchdog counts it" grep -q 'FAILED capture (camera missing): CAMERA=i2c@7 matches 0 cameras' "$LOG_FILE"
+
+section "camera: dense outside the window never lists the cameras"
+# Each dense run (once a minute per camera) exits outside the sunset window before touching
+# libcamera: no --list-cameras call alongside the other camera's capture.
+dense_env; export CAMERA='i2c@0' STUB_CAMERA_LIST="$TWO_CAMS" STUB_DENSE=none
+dense
+check "no --list-cameras call" bash -c "! grep -q -- '--list-cameras' '$STUB_CALLS'"
+
+section "camera: dense on a slot minute never lists the cameras"
+dense_env; export CAMERA='i2c@0' STUB_CAMERA_LIST="$TWO_CAMS" STUB_UTC_MINUTE=00
+dense
+check "no --list-cameras call" bash -c "! grep -q -- '--list-cameras' '$STUB_CALLS'"
+unset STUB_UTC_MINUTE
+
+section "camera: dense with the camera missing exits quietly"
+dense_env; export CAMERA='i2c@7' STUB_CAMERA_LIST="$TWO_CAMS"
+dense; rc=$?
+check "exits 0" test "$rc" = 0
+check "no FAILED line (the regular frame reports it)" bash -c "! grep -q FAILED '$LOG_FILE'"
 
 section "camera: more than one match skips the frame"
 fresh_env; export CAMERA='imx477' STUB_CAMERA_LIST="$TWO_CAMS" STUB_LUX=1

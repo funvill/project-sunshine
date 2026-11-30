@@ -8,7 +8,7 @@
 Two IMX477 cameras on the CM4.
 Captures every 5 minutes to local storage, then syncs to the NAS every 5 minutes. Around sunset
 it adds a frame every minute (see "Dense frames" below).
-Local-first, so a NAS or network outage never loses frames (for about a week; see
+Local-first, so a NAS or network outage never loses frames (for about 3 days, and the main series for about 12; see
 "Running unattended" in `../README.md`).
 
 ## 1. Hardware
@@ -223,8 +223,14 @@ or `FAILED ...` / `SKIPPED ...` / `DISK ...` lines explaining what was dropped a
 - **Clock:** the CM4's RTC has no coin cell (as of 2026-11-12), so after a power cut it boots with a stale clock.
   Capture refuses to run (`SKIPPED: clock not synced`) until NTP has synced once this
   boot; later NTP outages do not stop it. `REQUIRE_TIME_SYNC=0` disables this.
-- **Disk:** at 95% full or more the night frame is skipped, and with under 100 MB free nothing
-  is captured. Tune with `DISK_SKIP_NIGHT_PCT`, `DISK_MIN_FREE_MB`.
+- **Disk:** space is given up in order of importance (2026-11-29). At 50% full a camera with
+  `LOW_PRIORITY_CAMERA=1` (`cm4city`) takes nothing (`DISK 55% >= 50%: low-priority camera`); at 80%
+  the sunset bracket is skipped; at 95% the night frame; with under 100 MB free nothing is captured.
+  On the CM4 that keeps `cm4wide`'s 5-minute and dense frames for about 12 days of NAS outage. Tune
+  with `DISK_SKIP_LOW_PCT`, `DISK_SKIP_BRACKET_PCT`, `DISK_SKIP_NIGHT_PCT`, `DISK_MIN_FREE_MB`.
+- **Camera missing:** a `CAMERA` port that matches no camera in `rpicam-still --list-cameras` logs
+  `FAILED capture (camera missing)`, so the camera watchdog reboots for it. The lookup runs inside the
+  camera lock and after the dense checks, so outside the sunset window a dense run never starts libcamera.
 - **Camera hang:** each `rpicam-still` call is limited to `CAPTURE_TIMEOUT_S` (60 s).
 
 ### UPS (`sunshine` only, issue #29)

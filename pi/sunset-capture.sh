@@ -34,6 +34,9 @@ CLOCK_TRUST_FILE="$(dirname "$OUT_ROOT")/.clock-trusted"   # left by sunset-guar
 CLOCK_TRUST_MAX_S="${CLOCK_TRUST_MAX_S:-900}"     # accept that marker only this long after it was written
 DISK_SKIP_NIGHT_PCT="${DISK_SKIP_NIGHT_PCT:-95}"  # at/above this % full, skip the night frame
 DISK_MIN_FREE_MB="${DISK_MIN_FREE_MB:-100}"       # below this, skip everything (keep the OS and log writable)
+DISK_SKIP_LOW_PCT="${DISK_SKIP_LOW_PCT:-50}"      # at/above this % full, a LOW_PRIORITY_CAMERA=1 camera takes nothing
+DISK_SKIP_BRACKET_PCT="${DISK_SKIP_BRACKET_PCT:-80}"   # at/above this % full, skip the sunset bracket
+LOW_PRIORITY_CAMERA="${LOW_PRIORITY_CAMERA:-0}"   # 1 = this camera gives way first when the disk fills (cm4city)
 SLOT_EVERY_MIN="${SLOT_EVERY_MIN:-5}"             # regular slot spacing; dense mode leaves these minutes alone
 LOCK_WAIT_S="${LOCK_WAIT_S:-90}"                  # a regular capture waits this long for a dense one to finish
 DENSE_TIMEOUT_S="${DENSE_TIMEOUT_S:-30}"          # per rpicam-still call in dense mode, so a hang ends early
@@ -74,25 +77,6 @@ case "$ROTATION" in
 esac
 
 mkdir -p "$(dirname "$LOG_FILE")" "$OUT_ROOT"
-
-# CAMERA: rpicam numbers cameras in the order it finds them, and that order changed on the CM4
-# when CAM1 was enabled (2026-11-17). So CAMERA is matched against each camera's line of
-# --list-cameras (its port ID, e.g. i2c@0); a plain number is taken as the index. No match, or
-# more than one, skips the frame: a gap is better than the other camera's picture in this series.
-if [[ -n "$CAMERA" ]]; then
-  if [[ "$CAMERA" =~ ^[0-9]+$ ]]; then
-    CAM_INDEX="$CAMERA"
-  else
-    CAM_MATCHES="$(timeout 30 rpicam-still --list-cameras 2>/dev/null 9>&- | grep -E '^[[:space:]]*[0-9]+ : ' | grep -F -- "$CAMERA" || true)"
-    if [[ "$(grep -c . <<<"$CAM_MATCHES")" != 1 || -z "$CAM_MATCHES" ]]; then
-      [[ "$SCHEDULE" == dense ]] && exit 0
-      log "SKIPPED: CAMERA=$CAMERA matches $(grep -c . <<<"$CAM_MATCHES") cameras"
-      exit 1
-    fi
-    CAM_INDEX="$(sed -E 's/^[[:space:]]*([0-9]+) : .*/\1/' <<<"$CAM_MATCHES")"
-  fi
-  ROT_ARGS+=(--camera "$CAM_INDEX"); ROT_SET+=("camera=$CAMERA")
-fi
 
 # Site settings (issue #23). The units load sunset.env with EnvironmentFile=-, so systemd
 # runs this happily without it. A Pi rebuilt without the file would then default to
@@ -216,6 +200,36 @@ if [[ "$REQUIRE_TIME_SYNC" == "1" ]] && ! clock_synced; then
   exit 1
 fi
 
+# CAMERA: rpicam numbers cameras in the order it finds them, and that order changed on the CM4
+# when CAM1 was enabled (2026-11-17). So CAMERA is matched against each camera's line of
+# --list-cameras (its port ID, e.g. i2c@0); a plain number is taken as the index. No match, or
+# more than one, skips the frame: a gap is better than the other camera's picture in this series.
+# It runs after the dense exits and inside the camera lock (2026-11-29): once a minute per camera,
+# outside the sunset window, a dense run no longer starts libcamera at all, and the listing never
+# runs alongside the other camera's capture.
+if [[ -n "$CAMERA" ]]; then
+  if [[ "$CAMERA" =~ ^[0-9]+$ ]]; then
+    CAM_INDEX="$CAMERA"
+  else
+    CAM_MATCHES="$(timeout 30 rpicam-still --list-cameras 2>/dev/null 9>&- | grep -E '^[[:space:]]*[0-9]+ : ' | grep -F -- "$CAMERA" || true)"
+    if [[ -z "$CAM_MATCHES" ]]; then
+      # The camera has dropped off the bus: a failed capture, so sunset-guard.sh's camera
+      # check counts it toward a reboot (it counts "FAILED capture"). Dense frames stay quiet;
+      # the regular frame reports it.
+      [[ "$SCHEDULE" == dense ]] && exit 0
+      log "FAILED capture (camera missing): CAMERA=$CAMERA matches 0 cameras"
+      count_failure
+      exit 1
+    elif [[ "$(grep -c . <<<"$CAM_MATCHES")" != 1 ]]; then
+      [[ "$SCHEDULE" == dense ]] && exit 0
+      log "SKIPPED: CAMERA=$CAMERA matches $(grep -c . <<<"$CAM_MATCHES") cameras"
+      exit 1
+    fi
+    CAM_INDEX="$(sed -E 's/^[[:space:]]*([0-9]+) : .*/\1/' <<<"$CAM_MATCHES")"
+  fi
+  ROT_ARGS+=(--camera "$CAM_INDEX"); ROT_SET+=("camera=$CAMERA")
+fi
+
 # One timestamp for both the directory and the filename, so a capture that starts
 # at 23:59:59 cannot end up in tomorrow's directory.
 TS="$(date -u +%Y%m%dT%H%M%SZ)"                   # UTC: no DST gaps or duplicates
@@ -256,8 +270,12 @@ BASE="$STAGE/$NAME"
 ERR_FILE="$STAGE/.last-error"
 
 # Disk guard. Percent is df's own "Use%" for the outbox filesystem, i.e. what the
-# non-root pi user can actually still write. Space is shed in order: the night frame
-# first, then everything. If df gives no answer, take the frame rather than lose it.
+# non-root pi user can actually still write. Space is shed in order of importance
+# (2026-11-29): a LOW_PRIORITY_CAMERA=1 camera at DISK_SKIP_LOW_PCT (50), the sunset bracket at
+# DISK_SKIP_BRACKET_PCT (80), the night frame at DISK_SKIP_NIGHT_PCT (95), then everything, so
+# the main camera's 5-minute and dense frames last longest when the NAS is down (about 12 days
+# from empty on the CM4, against 7 to 8 with every frame kept). If df gives no answer, take the
+# frame rather than lose it.
 disk_used_pct() { df -P "$OUT_ROOT" 2>/dev/null | awk 'NR==2{gsub("%","",$5); print $5+0}' || true; }
 disk_free_mb()  { df -Pm "$OUT_ROOT" 2>/dev/null | awk 'NR==2{print $4+0}' || true; }
 
@@ -270,6 +288,10 @@ if [[ ! "$DISK_PCT" =~ ^[0-9]+$ || ! "$FREE_MB" =~ ^[0-9]+$ ]]; then
 elif (( FREE_MB < DISK_MIN_FREE_MB )); then
   log "SKIPPED: disk full (${DISK_PCT}% used, ${FREE_MB} MB free < ${DISK_MIN_FREE_MB} MB) - nothing captured"
   exit 1
+elif [[ "$LOW_PRIORITY_CAMERA" == 1 ]] && (( DISK_PCT >= DISK_SKIP_LOW_PCT )); then
+  [[ "$SCHEDULE" == dense ]] && exit 0     # the 5-minute frame logs it
+  log "DISK ${DISK_PCT}% >= ${DISK_SKIP_LOW_PCT}%: low-priority camera, nothing captured"
+  exit 0
 fi
 
 # run_cam <rpicam-still args...>: bounded (SIGKILL if SIGTERM is ignored), stderr kept for the log.
@@ -348,6 +370,10 @@ bracket_pair() { # bracket_pair <published json of the frame>
   local mins sun_was="$SUN" ev b rc start end awb=daylight
   mins="$(frame_minutes "$1")"
   [[ -n "$mins" ]] && within "$mins" "$BRACKET_WINDOW_MIN" || return 0
+  if [[ "$DISK_KNOWN" == 1 ]] && (( DISK_PCT >= DISK_SKIP_BRACKET_PCT )); then
+    log "DISK ${DISK_PCT}% >= ${DISK_SKIP_BRACKET_PCT}%: skipping the bracket"
+    return 0
+  fi
   local awb_args=(--awb daylight)
   awk -v m="$mins" -v h="$BRACKET_AWB_HANDOVER_MIN" 'BEGIN{exit !(m > h)}' && { awb=auto; awb_args=(); }
   for ev in 0 -2; do

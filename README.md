@@ -62,7 +62,8 @@ looks after itself, what tells you when it can't, and what stays silent.
 **Recovers by itself**
 - A capture that fails is retried on the next slot, 5 minutes later; a hung camera call is killed after
   60 s. Locks are `flock`s, so a crash leaves none behind, and half-written frames are recovered.
-- **Cameras:** 3 failed captures of one camera within 60 minutes reboot the Pi (`CAMWATCH`).
+- **Cameras:** 3 failed captures of one camera within 60 minutes reboot the Pi (`CAMWATCH`), and that
+  includes a camera that has dropped off the bus.
 - **Network:** 10 minutes without the gateway over both Ethernet and Wi-Fi resets the dongle; 30 minutes
   reboots (`NETWATCH`). Each check reboots at most once every 6 hours, so neither can loop.
 - **Hard freeze:** the 15 s hardware watchdog reboots it.
@@ -89,14 +90,18 @@ looks after itself, what tells you when it can't, and what stays silent.
   that are never attempted (the sun script failing logs only a `WARN dense` line) and failed bracket
   shots show only in `capture.log` or in the report's frame count.
 - **The daily report failing** (the PC off or logged out, the NAS share not mounted, a push refused).
-  The report just stops getting new days; the log is `../project-sunshine-reports.log`.
+  Every failure is logged in `../project-sunshine-reports.log`, but nothing sends it anywhere: the
+  report just stops getting new days. The camera check flags a report more than a day behind.
 - **A cold boot with the internet down.** The RTC has no coin cell yet, so after a power cut long
   enough to empty the UPS the Pi won't capture until NTP answers. The frame-age alert fires, but
   nothing on the Pi can fix it.
 
 **Limits**
-- **NAS outage:** the eMMC had 26 GB free on 2026-11-29, and both cameras make about 3.3 GB a day, so frames can wait
-  on the Pi for about 7 to 8 days. At 95% full the night frames stop; under 100 MB free every capture stops.
+- **NAS outage:** the eMMC had 26 GB free on 2026-11-29, and both cameras make about 3.6 GB a day
+  (late November). Space is given up in order of importance: `cm4city` stops at 50% full, the sunset
+  bracket at 80%, the night frames at 95%, and every capture under 100 MB free. `cm4wide`'s 5-minute
+  and dense frames, the five-year series, last about 12 days; nothing at all is lost for about the
+  first 3.
 - **Power cut:** at least 2 h 27 min on the UPS (measured in November).
 
 **When an alert comes**

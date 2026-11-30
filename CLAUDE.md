@@ -45,7 +45,7 @@ was before 2026-11-22, with the pilot's early history, is the last section of `c
   - `daily_reports.py` runs it every night at 01:30 from Windows Task Scheduler on the PC (task `Project Sunset
     daily report`, from 2026-11-29), in its own worktree `../project-sunshine-reports`, and pushes only
     `reports/` to `main` as SWS-Chipkin with the `funvill` token. Log `../project-sunshine-reports.log`. It
-    runs only while Steven is logged on, and a failure is silent.
+    runs only while Steven is logged on. Every failure is logged there, but nothing alerts on it.
   - `fog_scan.py` measures each frame's clarity against its time-of-day baseline (fog, condensation, #33; no alert).
   - `issue_blur.py` blurs and labels the nearby buildings in images posted to GitHub issues, and nothing else,
     using the blur boxes in the camera's crop config. Style 1 (light Gaussian) is the default (Steven, 2026-11-09).
@@ -114,9 +114,10 @@ The one exception is `reports/thumbs/`: 100 x 100 crops of the sunset point, tow
   (size, SHA-256 up to 8 MB). Writing straight to the NAS was rejected. It refuses to run if the share is
   missing or on the SD card, and backs up `sunset.env`, `fstab` and `config.txt` to
   `project_sunshine_config/<host>/`. Capture refuses to run without `sunset.env` (`REQUIRE_ENV_FILE`, #23).
-- **Disk guard:** ≥95% full skips the night frame, <100 MB free skips the capture. All logged. With 26 GB
-  free on the eMMC (2026-11-29) and about 3.3 GB a day, a NAS outage can last about 7 to 8 days before
-  both cameras stop. What recovers by itself, what alerts and what stays silent: `README.md`, "Running
+- **Disk guard, in order of importance (2026-11-29):** ≥50% full stops `cm4city` (`LOW_PRIORITY_CAMERA=1`
+  in `sunset2.env`), ≥80% skips the sunset bracket, ≥95% the night frame, <100 MB free every capture. All
+  logged. With 26 GB free on the eMMC and about 3.6 GB a day, nothing is lost for about 3 days of NAS
+  outage, and `cm4wide`'s 5-minute and dense frames last about 12. What recovers by itself, what alerts and what stays silent: `README.md`, "Running
   unattended".
 - **Clock:** the board's DS1338 RTC has **no coin cell yet** (Steven), so it keeps time through a reboot,
   not a power cut. Capture refuses to run until NTP has synced once since boot (`SKIPPED`), then keeps going
@@ -124,7 +125,7 @@ The one exception is `reports/thumbs/`: 100 x 100 crops of the sunset point, tow
 - **Recovery:** systemd's hardware watchdog (15 s) reboots a hard freeze. One watchdog unit
   (`sunset-guard`; `NETWATCH=1`, `CAMWATCH=1`) resets the Wi-Fi dongle after 10 min without the gateway
   over both `wlan0` and `eth0` (`NETWATCH_WIRED`; a Wi-Fi outage with the cable working is left alone) and
-  reboots after 30, and reboots when one camera fails 3 captures within 60 minutes; each check reboots at
+  reboots after 30, and reboots when one camera fails 3 captures within 60 minutes (a camera missing from `--list-cameras` is logged as a failed capture, so it counts); each check reboots at
   most once every 6 h (own marker each). `sunset-kernlog.service` keeps kernel messages in `~/sunset/kernel.log`. All LEDs are off
   (`90-sunset-leds.rules`): they showed in the glass.
 - **UPS: Mini-Box OpenUPS2**, three Li-ion 18650s (2,500 mAh), firmware 1.6, **R20 left as fitted**

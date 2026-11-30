@@ -115,3 +115,17 @@ section "PROFILE_ID goes into Capture"
 fresh_env; export PROFILE_ID=sunset-e-1
 capture
 check "profile_id" test "$(jget "$(one 'wide_*Z.json')" "d['Capture']['profile_id']")" = sunset-e-1
+
+section "bracket: skipped at DISK_SKIP_BRACKET_PCT"
+bracket_env; export STUB_DF_PCT=80
+dense; rc=$?
+check "exits 0" test "$rc" = 0
+check "the frame is kept" test "$(count '*Z.jpg')" = 1
+check "no bracket shots" test "$(count '*_ev*.jpg')" = 0
+check "logged" grep -q 'DISK 80% >= 80%: skipping the bracket' "$LOG_FILE"
+
+section "bracket: taken below DISK_SKIP_BRACKET_PCT"
+bracket_env; export STUB_DF_PCT=79
+dense
+check "both bracket shots" test "$(count '*_ev*.jpg')" = 2
+unset STUB_DF_PCT
