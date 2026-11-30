@@ -118,6 +118,13 @@ it can be a few weeks behind. It reads the frames on the NAS (the `nas` line of 
 python tools/build_reports.py            # --camera cm4wide by default; --redo rebuilds every day
 ```
 
+**Every day, with no AI:** Task Scheduler on the PC runs `tools/daily_reports.py` at 01:30 (task
+`Project Sunset daily report`). It works in its own detached worktree beside this checkout
+(`../project-sunshine-reports`, moved to `origin/main` each run), rebuilds `reports/`, and if anything
+changed commits only `reports/` as SWS-Chipkin and pushes it straight to `main` with the `funvill` gh
+token. Log: `../project-sunshine-reports.log`. `--dry-run` builds without committing. The task runs only
+while Steven is logged on, so it can reach the NAS share.
+
 One row a day, newest first: a 100 x 100 thumbnail of the point where the sun meets the horizon, from the
 frame nearest sunset whatever the weather (its column from the calibration in `nas/crop.cm4wide.json`, its
 row from `HORIZON_Y` in the script, the tower blur applied first), the sky score by the NAS job's own
