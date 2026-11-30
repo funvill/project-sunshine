@@ -104,6 +104,15 @@ looks after itself, what tells you when it can't, and what stays silent.
   first 3.
 - **Power cut:** at least 2 h 27 min on the UPS (measured in November).
 
+**Known limits, left as they are** (found in the 2026-11-29 review, not checked against the code
+and not fixed, by Steven's choice, for `v1.0.0`)
+- If the router loses power in a cut, the network watchdog reboots the Pi on battery after 30 minutes.
+- If the UPS board's USB link doesn't come back after a cut, capture and sync stay paused until a
+  reboot. The frame-age alert is the only sign.
+- No alert when an evening has too few sunset frames (above).
+- The capture unit's 300 s limit is shorter than the worst case of several shots hanging in a row
+  (about 390 s); such a run would lose its bracket or night frame.
+
 **When an alert comes**
 1. Run the camera check (`python tools/camera_check.py --hours 24`, or ask Claude to "check the
    cameras"). It reads the Pi and the NAS and changes nothing.
@@ -114,6 +123,14 @@ looks after itself, what tells you when it can't, and what stays silent.
 **Before leaving it** (Steven): save a frozen eMMC image and fill in the table at the end of
 [docs/setup.md](docs/setup.md); fit the RTC coin cell; freeze the settings on Dec 14 (`PROFILE_ID`); and
 check that the phone gets a test alert.
+
+## Version
+
+The git tag `v1.0.0` (2026-11-29) marks the version for the final install. On that day every
+file deployed on the Pi matched it: the scripts in `~/sunset`, the systemd units (apart from the
+user name and paths `install.sh` writes), the watchdog config and the experiment scripts. A change
+deployed to the Pi after that needs a new tag and a `changelog.md` entry, so the tag always says
+what is running. To check the Pi against the repo, compare `sha256sum ~/sunset/*` with the files in `pi/`.
 
 ## Layout
 

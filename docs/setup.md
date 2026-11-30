@@ -14,7 +14,9 @@ Local-first, so a NAS or network outage never loses frames (for about 3 days, an
 ## 1. Hardware
 - `sunshine`: Raspberry Pi CM4 (32 GB eMMC, 8 GB RAM, no Wi-Fi of its own) on an Embedded Micro
   Technology MyPi Industrial IoT Integrator Board XT. **On wired Ethernet from 2026-11-24**, with an
-  AIC8800D80 USB Wi-Fi dongle on 5 GHz as a fallback route. Powered through a Mini-Box OpenUPS2.
+  AIC8800D80 USB Wi-Fi dongle on 5 GHz as a fallback route (Wi-Fi region `cfg80211.ieee80211_regdom=CA`
+  in `cmdline.txt`). The board's second Ethernet port (`eth1`, `smsc95xx`) is unused. Powered through
+  a Mini-Box OpenUPS2.
   Hostname `sunshine`, user `sunshine`.
   Two cameras from 2026-11-17: Arducam IMX477 (B0240E) with the 3.2 mm lens on CAM0 (`cm4wide`,
   upright, `ROTATION=0`), and the UC-517 with the 6 mm lens on CAM1 (`cm4city`). `timelaps` is retired.
@@ -460,7 +462,7 @@ history before 2026-11-21.)
    and one on `i2c@1` (CAM1). Then `rpicam-still -n --camera 1 -t 3000 -o test.jpg` for CAM0.
 6. **Packages.** `sudo apt install -y rpicam-apps-lite rsync python3 cifs-utils`, and the CM4 notes
    in section 5 (`linux-image-rpi-v8`, USB Wi-Fi firmware) before any trimming. The pilot CM4 went
-   from 615 to 383 packages.
+   from 615 to 383 packages (419 on 2026-11-29, with the Wi-Fi driver build tools and Pillow).
 7. **Copy `pi/` to `~/sunset`**, flat, with `systemd/` as a subfolder: from the PC,
    `scp -r pi/* sunshine@sunshine.local:sunset/` (make the folder first), then
    `chmod +x ~/sunset/*.sh`. Restore `sunset.env` from `pi/hosts/cm4.env` plus the real `SITE_LAT` and `SITE_LON`.

@@ -167,6 +167,10 @@ The one exception is `reports/thumbs/`: 100 x 100 crops of the sunset point, tow
 - How the long film handles gaps is decided when it is edited.
 
 ## Open items
+- **Version `v1.0.0`** (2026-11-29) is what runs on the Pi; deploy only from a new tag. Known limits left
+  unfixed for it (Steven): the network watchdog reboots on battery if the router is down too; the UPS
+  pause waits forever for an unreadable board; no alert for an evening short of sunset frames; the
+  capture unit's 300 s limit is under its ~390 s worst case. Details in `README.md`, "Running unattended".
 - Before Dec 21: settings freeze (Dec 14, `PROFILE_ID`), keyed mount (#35) after the FOV and
   edges are measured (#4, experiment 22), RTC coin cell, the 16 mm spacer.
 - Fog detection alerts (#33). Sun protection for a telephoto lens (#32: software can't protect the sensor;
