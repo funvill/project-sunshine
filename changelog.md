@@ -2,6 +2,11 @@
 
 The history of Project Sunset, newest first: every change (code, settings, hardware, including changes made only on a Pi, marked **Pi**) and every event that affects the record (outages and lost frames, power cuts, camera moves, weather that matters, good sunsets, solstices, the moon, milestones). Dates are Vancouver local time; times are given in UTC and Vancouver. Decisions and their reasons are in `CLAUDE.md`.
 
+## 2026-11-29
+
+- **The daily report rebuilds itself every night** (Steven; merged as PR 66). `tools/daily_reports.py` runs from Windows Task Scheduler on the PC at 01:30 (task `Project Sunset daily report`), in its own worktree `../project-sunshine-reports`, rebuilds `reports/` with `tools/build_reports.py`, and pushes only `reports/` to `main` as SWS-Chipkin. First run pushed 3015525. It runs only while Steven is logged on, and a failure is silent (log in `../project-sunshine-reports.log`).
+- **Review for the final install** (Steven: the system will go weeks untouched). Read-only checks of the Pi at 03:56 UTC Nov 30 (8:56 pm): every script in `~/sunset` matches `main` (the systemd units and `experiments/` were not compared); apt's daily and upgrade timers are masked; the time zone is America/Vancouver; the eMMC has 26 GB free (about 7 to 8 days of frames if the NAS is down); the only experiment timer is `exp-weather`. Docs updated: a "Running unattended" section in `README.md` (what recovers by itself, what alerts, what stays silent, the limits, what to do), the Ethernet move and both cameras' units in `docs/setup.md`, the nightly task in `CLAUDE.md` and the `camera-check` skill. `pi/hosts/cm4.env` and `pi/sunset2.env.example` now carry the live `SETUP_ID`s (`cm4-window-4`, `cm4city-window-2`). No code or Pi changes; the code risks found were reported for Steven to choose which to fix.
+
 ## 2026-11-26
 
 - **Good sunset: sky score 84 (colourful)** on `cm4wide`, best at 00:12 UTC Nov 27 (4:12 pm), 17.1% warm sky, 60 frames scored. The day's Instagram video was built with `tools/build_video.py` (fused, from 07:30); nothing posted.

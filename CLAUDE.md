@@ -40,8 +40,12 @@ was before 2026-11-22, with the pilot's early history, is the last section of `c
   - `camera_check.py` is the read-only health check behind the `camera-check` skill (use it when Steven asks
     to check the camera; hosts and NAS path in the git-ignored `tools/camera_check.hosts`).
   - `build_reports.py` rebuilds `reports/`: one row a day with a 100 px thumbnail of the sunset point, the sky
-    score and its graph, frames, forecast, Pi health and changelog events. Run it whenever the project is
-    updated (Steven, 2026-11-18); it may lag a few weeks. A new `SETUP_ID` needs its horizon row in `HORIZON_Y`.
+    score and its graph, frames, forecast, Pi health and changelog events. A new `SETUP_ID` needs its horizon
+    row in `HORIZON_Y`.
+  - `daily_reports.py` runs it every night at 01:30 from Windows Task Scheduler on the PC (task `Project Sunset
+    daily report`, from 2026-11-29), in its own worktree `../project-sunshine-reports`, and pushes only
+    `reports/` to `main` as SWS-Chipkin with the `funvill` token. Log `../project-sunshine-reports.log`. It
+    runs only while Steven is logged on, and a failure is silent.
   - `fog_scan.py` measures each frame's clarity against its time-of-day baseline (fog, condensation, #33; no alert).
   - `issue_blur.py` blurs and labels the nearby buildings in images posted to GitHub issues, and nothing else,
     using the blur boxes in the camera's crop config. Style 1 (light Gaussian) is the default (Steven, 2026-11-09).
@@ -110,15 +114,18 @@ The one exception is `reports/thumbs/`: 100 x 100 crops of the sunset point, tow
   (size, SHA-256 up to 8 MB). Writing straight to the NAS was rejected. It refuses to run if the share is
   missing or on the SD card, and backs up `sunset.env`, `fstab` and `config.txt` to
   `project_sunshine_config/<host>/`. Capture refuses to run without `sunset.env` (`REQUIRE_ENV_FILE`, #23).
-- **Disk guard:** ≥95% full skips the night frame, <100 MB free skips the capture. All logged.
+- **Disk guard:** ≥95% full skips the night frame, <100 MB free skips the capture. All logged. With 26 GB
+  free on the eMMC (2026-11-29) and about 3.3 GB a day, a NAS outage can last about 7 to 8 days before
+  both cameras stop. What recovers by itself, what alerts and what stays silent: `README.md`, "Running
+  unattended".
 - **Clock:** the board's DS1338 RTC has **no coin cell yet** (Steven), so it keeps time through a reboot,
   not a power cut. Capture refuses to run until NTP has synced once since boot (`SKIPPED`), then keeps going
   through later NTP outages. A gap is preferred to frames with a wrong UTC name.
 - **Recovery:** systemd's hardware watchdog (15 s) reboots a hard freeze. One watchdog unit
   (`sunset-guard`; `NETWATCH=1`, `CAMWATCH=1`) resets the Wi-Fi dongle after 10 min without the gateway
   over both `wlan0` and `eth0` (`NETWATCH_WIRED`; a Wi-Fi outage with the cable working is left alone) and
-  reboots after 30, and reboots when one camera fails 3 captures within 60 minutes; at most one reboot every
-  6 h. `sunset-kernlog.service` keeps kernel messages in `~/sunset/kernel.log`. All LEDs are off
+  reboots after 30, and reboots when one camera fails 3 captures within 60 minutes; each check reboots at
+  most once every 6 h (own marker each). `sunset-kernlog.service` keeps kernel messages in `~/sunset/kernel.log`. All LEDs are off
   (`90-sunset-leds.rules`): they showed in the glass.
 - **UPS: Mini-Box OpenUPS2**, three Li-ion 18650s (2,500 mAh), firmware 1.6, **R20 left as fitted**
   (Steven: the boards won't be modified), so the cells charge only to ~3.5-3.6 V. 15 V supply. Read by

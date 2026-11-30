@@ -32,11 +32,15 @@ repo (step 4).
    Vancouver), Pi health (throttled, temperature, disk, uptime), sync and network, the pictures.
    Lead with any `WARN` lines. A gap that matches a diag session or a known event in
    `changelog.md` is expected; say which. Known, no need to raise again: the two empty
-   `cm4wide_20261116T072500Z` files in the outbox (Nov 16 freeze). Network drops: the old dongle
-   dropped for 2 minutes about 1.4 times an hour; the AIC8800 dongle (from 2026-11-20) has no
-   baseline yet, so report its drop count.
+   `cm4wide_20261116T072500Z` files in the outbox (Nov 16 freeze). Network: the Pi is on
+   Ethernet from 2026-11-24, with the Wi-Fi dongle as a fallback; any network watchdog event is
+   worth reporting.
 
-4. Update the daily report (`reports/`, see README "Reports"). Deterministic, no AI:
+4. Check the daily report (`reports/`, see README "Reports"). The PC's scheduled task
+   (`tools/daily_reports.py`, 01:30 every night) rebuilds and pushes it, so normally `origin/main`
+   already has every day up to yesterday: report the new days from `reports/days.json` and build
+   nothing. If it is more than a day behind, the task has failed silently: say so, show the last
+   lines of `../project-sunshine-reports.log`, and rebuild by hand. Deterministic, no AI:
 
    ```
    python tools/build_reports.py           # new days up to yesterday, and redoes the last two
