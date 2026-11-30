@@ -17,7 +17,10 @@ more likely to be current.
    frame is added when it is dark. Frames are written to the Pi's own storage first.
 2. **Sync (Pi to NAS):** frames are copied to an SMB share on the NAS and deleted from the SD card
    only once the copy is confirmed, so a NAS or network outage loses nothing.
-3. **Alert (Home Assistant):** warns when the newest frame on the NAS is more than about an hour old.
+3. **Alert (Home Assistant):** reads the frames on the NAS and warns when a camera's newest frame is
+   more than about an hour old, when a frame reports a problem (undervoltage, heat, a full disk, a
+   sync backlog), when the NAS is low on space, when the Pi is on battery, and when a sunset scores
+   60 or more ([what it does and doesn't catch](#running-unattended)).
 4. **Daily video (PC):** `tools/build_video.py` turns a day's frames into a vertical video for
    Instagram ([how](#building-a-days-video-by-hand)). It posts nothing. Only good sunsets are posted,
    by hand: a deterministic sky score (0 to 100, no AI) rates each day, and days scoring 60 or more
@@ -40,12 +43,77 @@ A `system.json` in each day folder holds what rarely changes.
 
 One CM4 (`sunshine`) runs two cameras: `cm4wide` (3.2 mm, the five-year series) and `cm4city`
 (6 mm, downtown). Each takes a frame every 5 minutes, adds one a minute around sunset, and brackets
-the sunset (ev+0 and ev-2). Frames sync to the NAS, and Home Assistant alerts on stale frames and
-on the UPS. The real run starts on the winter solstice, 2026-12-21.
+the sunset (ev+0 and ev-2). The Pi is on wired Ethernet (from 2026-11-24), with the USB Wi-Fi dongle
+kept as a fallback, and runs from a UPS. Frames sync to the NAS, Home Assistant alerts, and the PC
+rebuilds the daily report every night. The real run starts on the winter solstice, 2026-12-21.
+
+As of 2026-11-29 the scripts on the Pi match `main`, apt's automatic updates are masked, and the only
+experiment timer still running is the hourly weather log.
 
 What is decided and current is in [`CLAUDE.md`](CLAUDE.md). Open work is in the
 [issues](https://github.com/funvill/project-sunshine/issues). Every event and change, with dates,
 is in [`changelog.md`](changelog.md).
+
+## Running unattended
+
+From the final install the system is meant to run for weeks with nobody touching it. This is what
+looks after itself, what tells you when it can't, and what stays silent.
+
+**Recovers by itself**
+- A capture that fails is retried on the next slot, 5 minutes later; a hung camera call is killed after
+  60 s. Locks are `flock`s, so a crash leaves none behind, and half-written frames are recovered.
+- **Cameras:** 3 failed captures of one camera within 60 minutes reboot the Pi (`CAMWATCH`), and that
+  includes a camera that has dropped off the bus.
+- **Network:** 10 minutes without the gateway over both Ethernet and Wi-Fi resets the dongle; 30 minutes
+  reboots (`NETWATCH`). Each check reboots at most once every 6 hours, so neither can loop.
+- **Hard freeze:** the 15 s hardware watchdog reboots it.
+- **NAS down:** frames wait on the Pi and sync, oldest first, when the share returns.
+- **Power cut:** the UPS keeps the Pi running (at least 2 h 27 min measured). If a cell falls under
+  3.3 V, capture and sync pause, and start again when mains returns. The Pi is never halted.
+- The Pi's logs that grow with every capture or sync (`capture.log`, `sync.log`, `kernel.log`, `ups.log`,
+  the watchdog logs) are size-capped; `sky.log` adds one line a day; the system journal is in RAM.
+
+**Alerts (Home Assistant, to the phone)**
+- A camera's newest frame on the NAS is more than about 70 minutes old. This is the catch-all: a dead
+  Pi, camera, network, sync or NAS mount all end up here.
+- A frame's own health: undervoltage or throttling, temperature, disk use, more than 150 frames waiting to
+  sync, a tiny or repeated JPEG.
+- NAS free space under 100 GB (about a month of frames).
+- The Pi on battery.
+- A sunset scoring 60 or more: the cue to build and post that day's video.
+
+**Silent: nothing tells you**
+- **Home Assistant itself down**, or its phone notifier broken. There is no outside heartbeat (#22).
+  If the phone has been quiet for a long time, open HA and look.
+- **Lost sunset frames while the 5-minute frames carry on.** Alerts watch the newest 5-minute frame
+  only. Failed dense and night captures count toward the camera watchdog's reboot, but dense frames
+  that are never attempted (the sun script failing logs only a `WARN dense` line) and failed bracket
+  shots show only in `capture.log` or in the report's frame count.
+- **The daily report failing** (the PC off or logged out, the NAS share not mounted, a push refused).
+  Every failure is logged in `../project-sunshine-reports.log`, but nothing sends it anywhere: the
+  report just stops getting new days. The camera check flags a report more than a day behind.
+- **A cold boot with the internet down.** The RTC has no coin cell yet, so after a power cut long
+  enough to empty the UPS the Pi won't capture until NTP answers. The frame-age alert fires, but
+  nothing on the Pi can fix it.
+
+**Limits**
+- **NAS outage:** the eMMC had 26 GB free on 2026-11-29, and both cameras make about 3.6 GB a day
+  (late November). Space is given up in order of importance: `cm4city` stops at 50% full, the sunset
+  bracket at 80%, the night frames at 95%, and every capture under 100 MB free. `cm4wide`'s 5-minute
+  and dense frames, the five-year series, last about 12 days; nothing at all is lost for about the
+  first 3.
+- **Power cut:** at least 2 h 27 min on the UPS (measured in November).
+
+**When an alert comes**
+1. Run the camera check (`python tools/camera_check.py --hours 24`, or ask Claude to "check the
+   cameras"). It reads the Pi and the NAS and changes nothing.
+2. Look up the matching case in [docs/setup.md](docs/setup.md): the safeguards, the watchdog, the UPS,
+   and "Rebuild a Pi" for a dead eMMC.
+3. Record any gap or event in [`changelog.md`](changelog.md), with UTC and Vancouver times.
+
+**Before leaving it** (Steven): save a frozen eMMC image and fill in the table at the end of
+[docs/setup.md](docs/setup.md); fit the RTC coin cell; freeze the settings on Dec 14 (`PROFILE_ID`); and
+check that the phone gets a test alert.
 
 ## Layout
 
@@ -54,9 +122,9 @@ is in [`changelog.md`](changelog.md).
 | `pi/` | Everything that runs on the Pi: capture, sync, metadata, sun position, the evening sky score for the good-sunset notification, self-test, diagnostics page with focus peaking, systemd units. Copied flat into `~/sunset` | [Pi setup guide](docs/setup.md) |
 | `nas/` | The daily sunset video job (Python + ffmpeg), run on the PC by `tools/build_video.py`, and the camera's `crop.cm4wide.json` | [nas/README.md](nas/README.md) |
 | `experiments/` | Pilot experiment runner and the hourly weather log. Not part of production capture | Issue #3 |
-| `tools/` | PC-side helpers: `build_video.py` (builds one day's Instagram video and prints its sky score, no AI), `fuse_sunset.py` (merges the sunset bracket so the sunset isn't blown out), `issue_blur.py` (blurs the nearby buildings in images posted to issues), `fog_scan.py` (measures how clear each frame is, to find fog or condensation, #33; measuring only, no alert) | [Building a video](#building-a-days-video-by-hand) |
-| `reports/` | A page of every day of the wide camera: the sunset point as a 100 px thumbnail, the sky score (with an SVG graph), frames taken and missed, the forecast at sunset, the Pi's health and the day's events. Made by `tools/build_reports.py`; can be a few weeks behind | [Reports](#reports) |
-| `homeassistant/` | The stale-frame alert, copied into Home Assistant by hand | [Pi setup guide](docs/setup.md#home-assistant-alert) |
+| `tools/` | PC-side helpers, no AI: `camera_check.py` (read-only health check of the Pi, cameras and NAS), `build_video.py` (builds one day's Instagram video and prints its sky score), `fuse_sunset.py` (merges the sunset bracket so the sunset isn't blown out), `build_reports.py` and `daily_reports.py` (the daily report, and the nightly job that rebuilds and pushes it), `issue_blur.py` (blurs the nearby buildings in images posted to issues), `fog_scan.py` (measures how clear each frame is, to find fog or condensation, #33; measuring only, no alert), `frames.py` (the frame-name helper they share) | [Building a video](#building-a-days-video-by-hand) |
+| `reports/` | A page of every day of the wide camera: the sunset point as a 100 px thumbnail, the sky score (with an SVG graph), frames taken and missed, the forecast at sunset, the Pi's health and the day's events. Made by `tools/build_reports.py`, rebuilt and pushed every night by `tools/daily_reports.py` | [Reports](#reports) |
+| `homeassistant/` | The alerts (frame age, health, NAS space, UPS, good sunset), copied into Home Assistant by hand | [Pi setup guide](docs/setup.md#home-assistant-alert) |
 | `tests/` | Offline tests with a stubbed camera and NAS | Below |
 | `docs/` | Pi setup guide and hardware notes | [hardware notes](docs/hardware/README.md) |
 
@@ -79,12 +147,14 @@ python3 tests/test_fuse_sunset.py
 They need bash, coreutils and Python 3. The video tests also need ffmpeg and are skipped without it.
 Write a failing test first, then the change.
 
-**To set up a Pi:** follow [docs/setup.md](docs/setup.md). Copy `pi/sunset.env.example` to
-`~/sunset/sunset.env` and set the real site coordinates there. On the pilot Pi,
+**To set up a Pi:** follow [docs/setup.md](docs/setup.md). For the CM4, start `~/sunset/sunset.env` from
+`pi/hosts/cm4.env` (the live settings; `pi/sunset.env.example` documents every setting but leaves the
+watchdogs and the bracket off) and set the real site coordinates there. On the pilot Pi,
 `./sunset-selftest.sh` checks the camera, clock, disk, memory, capture time, IR-cut filter and NAS.
 
-**To run the daily video:** see [nas/README.md](nas/README.md). Build the image, then schedule it every
-30 minutes through the afternoon and evening.
+**To build a day's video:** run `tools/build_video.py` on the PC ([below](#building-a-days-video-by-hand));
+the job's settings are in [nas/README.md](nas/README.md). Nothing schedules it: build the video when
+Home Assistant says a sunset scored 60 or more.
 
 ### Building a day's video by hand
 
@@ -110,8 +180,8 @@ video with both: `--dusk-gains 2.20,2.80 --deflicker 3`. The camera's `crop.json
 
 ### Reports
 
-`reports/index.html` is rebuilt by `tools/build_reports.py`, with no AI, whenever the project is updated, so
-it can be a few weeks behind. It reads the frames on the NAS (the `nas` line of the git-ignored
+`reports/index.html` is rebuilt by `tools/build_reports.py`, with no AI, every night (below) and by hand
+when needed. It reads the frames on the NAS (the `nas` line of the git-ignored
 `tools/camera_check.hosts`, or `--frames`) and only redoes new days and the last two:
 
 ```bash

@@ -8,11 +8,14 @@
 Two IMX477 cameras on the CM4.
 Captures every 5 minutes to local storage, then syncs to the NAS every 5 minutes. Around sunset
 it adds a frame every minute (see "Dense frames" below).
-Local-first, so a NAS or Wi-Fi outage never loses frames.
+Local-first, so a NAS or network outage never loses frames (for about 3 days, and the main series for about 12; see
+"Running unattended" in `../README.md`).
 
 ## 1. Hardware
-- `sunshine`: Raspberry Pi CM4 (32 GB eMMC, 8 GB RAM, no Wi-Fi) on an Embedded Micro Technology MyPi
-  Industrial IoT Integrator Board XT, USB Wi-Fi dongle. Hostname `sunshine`, user `sunshine`.
+- `sunshine`: Raspberry Pi CM4 (32 GB eMMC, 8 GB RAM, no Wi-Fi of its own) on an Embedded Micro
+  Technology MyPi Industrial IoT Integrator Board XT. **On wired Ethernet from 2026-11-24**, with an
+  AIC8800D80 USB Wi-Fi dongle on 5 GHz as a fallback route. Powered through a Mini-Box OpenUPS2.
+  Hostname `sunshine`, user `sunshine`.
   Two cameras from 2026-11-17: Arducam IMX477 (B0240E) with the 3.2 mm lens on CAM0 (`cm4wide`,
   upright, `ROTATION=0`), and the UC-517 with the 6 mm lens on CAM1 (`cm4city`). `timelaps` is retired.
 - Both cameras: lens focus locked at infinity, iris taped. UC-517: keep the IR-cut filter in day mode.
@@ -57,26 +60,33 @@ mkdir -p ~/sunset && cd ~/sunset
 # copy everything in the repo's pi/ folder here, keeping it flat (systemd/ stays a subfolder)
 chmod +x *.sh
 cp sunset.env.example sunset.env      # edit NAS_TARGET, CAM_NAME, SITE_LAT, SITE_LON
-sudo ./install.sh --cm4-two  # installs units for your user; --cm4-two sets both camera overlays
+cp sunset2.env.example sunset2.env    # the second camera (cm4city)
+sudo ./install.sh --cm4-two --ups    # installs units for your user; --cm4-two sets both camera overlays
 sudo reboot                  # only needed if the camera config changed
-sudo systemctl enable --now sunset-capture.timer sunset-sync.timer sunset-dense.timer
+sudo systemctl enable --now sunset-capture.timer sunset-capture2.timer sunset-dense.timer \
+    sunset-dense2.timer sunset-sync.timer sunset-guard.timer sunset-sky.timer
 ```
+On `sunshine` (2026-11-29) these timers are enabled, plus `sunset-ups.service` and
+`sunset-kernlog.service`. The examples are not the live settings: `sunset.env.example` leaves
+`NETWATCH`, `CAMWATCH` and `BRACKET` off and has the old night settings. Start from
+`pi/hosts/cm4.env` (or the NAS config backup) instead; see "Rebuild a Pi".
 Run the self-test first (camera, clock, disk, memory, capture time, IR-cut, NAS):
 `./sunset-selftest.sh` (`--quick` skips the timed captures, `--no-nas` skips the NAS).
 
 Test immediately: `sudo systemctl start sunset-capture.service && ls -R outbox`
 
 ### Dense frames
-`sunset-dense.timer` runs `sunset-capture.sh --dense` every minute. It takes a frame only from the
-sun at -9° until 60 minutes after sunrise, and from 60 minutes before sunset until the sun is at
--9° (`sunset-sun.py dense` decides, from `SITE_LAT`/`SITE_LON`). Outside those windows, and on the
+`sunset-dense.timer` (and `sunset-dense2.timer` for `cm4city`) runs `sunset-capture.sh --dense` every
+minute. It takes a frame only from 60 minutes before sunset until the sun is at -9°
+(`sunset-sun.py dense` decides, from `SITE_LAT`/`SITE_LON`; the sunrise window was dropped on
+2026-11-16). Outside those windows, and on the
 regular slot minutes, it exits without touching the camera or the log.
 - Same name, folder and auto exposure as the regular frame: `<cam>_<UTC>.jpg` + `.json`, no night
   frame.
 - `Capture.schedule` in the JSON is `"dense"` for these and `"regular"` for the 5-minute frames.
 - The regular frame always wins: it waits up to `LOCK_WAIT_S` (90 s) for a dense frame to finish,
   a dense frame never waits, and a hung camera is given up after `DENSE_TIMEOUT_S` (30 s).
-- Log lines start `dense window=sunrise` or `dense window=sunset`.
+- Log lines start `dense window=sunset`.
 - Anything else that uses the camera (the experiment runner) must stay out of these windows.
 - To stop them: `sudo systemctl disable --now sunset-dense.timer`.
 Check schedule: `systemctl list-timers 'sunset*'`
@@ -116,8 +126,9 @@ happens per run, and each check reboots at most once every 6 hours (markers `~/s
 reboot it leaves the trusted time for the capture after it. A reboot costs about one capture and
 clears transient experiment timers (`exp-*`).
 
-- **Network (`NETWATCH=1`)**, for a Pi on a USB Wi-Fi dongle such as the CM4 (on 2026-11-13 its dongle
-  dropped off and didn't rejoin until a power-cycle). It pings the default gateway through `wlan0`.
+- **Network (`NETWATCH=1`)**, written for the CM4's USB Wi-Fi dongle (on 2026-11-13 the old dongle
+  dropped off and didn't rejoin until a power-cycle) and kept now that the CM4 is on Ethernet, as the
+  recovery for a network that is down on both. It pings the default gateway through `wlan0`.
   After 10 minutes without an answer it unbinds and rebinds the dongle's USB device, once per outage (a
   software replug: the dongle rejoined in 6 s). After 30 minutes it reboots. If `wlan0` gets no answer
   it tries again through `eth0` (`NETWATCH_WIRED`, space-separated, empty for none), and an answer
@@ -162,7 +173,8 @@ Not yet tested: the network watchdog's software replug (a USB unbind and rebind 
 
 ## 6. Freeze it
 After a week of clean running: disable unattended upgrades and save a full image of the card (or
-eMMC). That image is the recovery plan. Commands, and where to record the date, are under "Save and
+eMMC). On `sunshine`, `apt-daily.timer` and `apt-daily-upgrade.timer` are masked and
+`unattended-upgrades` isn't installed (checked 2026-11-29); the image is still to do. That image is the recovery plan. Commands, and where to record the date, are under "Save and
 restore the frozen image" below.
 
 ## Output (layout unchanged)
@@ -179,8 +191,9 @@ ups.log, ups.log.1 ...                               # UPS monitor, CM4 only (se
 The sync sends the oldest files first, in batches of up to `SYNC_BATCH` files or `SYNC_BATCH_MB` (32),
 and reads each batch back before deleting it. After `SYNC_MAX_S` (20 min) it stops between batches
 and logs `sync partial confirmed=N pending=M`; the next run, at most 5 minutes later, carries on.
-The unit's 60-minute `TimeoutStartSec` only catches a hung transfer (`sync interrupted`). On the
-CM4's slow Wi-Fi the evening bracket leaves a backlog that drains over the next hour or two.
+The unit's 60-minute `TimeoutStartSec` only catches a hung transfer (`sync interrupted`). On
+Ethernet (from 2026-11-24) the evening bracket syncs within a run or two; on the Wi-Fi fallback it
+leaves a backlog that drains over the next hour or two.
 Each frame's `.json` holds rpicam-still's own camera fields at the top level, unchanged, plus these blocks:
 
 | Block | Written by | Contents |
@@ -203,15 +216,21 @@ Each frame's `.json` holds rpicam-still's own camera fields at the top level, un
 Frames are written to `outbox/.partial/` and moved into place when complete; the
 sync ignores dot-directories, so it can never ship a half-written frame.
 
-`capture.log` line: `<utc> cam=wide lux=... soc=... disk=NN% raw=1 night=0 meta=ok sun=az=...,el=... ok`,
+`capture.log` line: `<utc> cam=cm4wide lux=... soc=... disk=NN% night=0 bracket=0 meta=ok sun=az=...,el=... ok`,
 or `FAILED ...` / `SKIPPED ...` / `DISK ...` lines explaining what was dropped and why.
 
 ### Safeguards
 - **Clock:** the CM4's RTC has no coin cell (as of 2026-11-12), so after a power cut it boots with a stale clock.
   Capture refuses to run (`SKIPPED: clock not synced`) until NTP has synced once this
   boot; later NTP outages do not stop it. `REQUIRE_TIME_SYNC=0` disables this.
-- **Disk:** at 95% full or more the night frame is skipped, and with under 100 MB free nothing
-  is captured. Tune with `DISK_SKIP_NIGHT_PCT`, `DISK_MIN_FREE_MB`.
+- **Disk:** space is given up in order of importance (2026-11-29). At 50% full a camera with
+  `LOW_PRIORITY_CAMERA=1` (`cm4city`) takes nothing (`DISK 55% >= 50%: low-priority camera`); at 80%
+  the sunset bracket is skipped; at 95% the night frame; with under 100 MB free nothing is captured.
+  On the CM4 that keeps `cm4wide`'s 5-minute and dense frames for about 12 days of NAS outage. Tune
+  with `DISK_SKIP_LOW_PCT`, `DISK_SKIP_BRACKET_PCT`, `DISK_SKIP_NIGHT_PCT`, `DISK_MIN_FREE_MB`.
+- **Camera missing:** a `CAMERA` port that matches no camera in `rpicam-still --list-cameras` logs
+  `FAILED capture (camera missing)`, so the camera watchdog reboots for it. The lookup runs inside the
+  camera lock and after the dense checks, so outside the sunset window a dense run never starts libcamera.
 - **Camera hang:** each `rpicam-still` call is limited to `CAPTURE_TIMEOUT_S` (60 s).
 
 ### UPS (`sunshine` only, issue #29)
@@ -354,7 +373,8 @@ With the default settings, an alert comes 70 to 75 minutes after the last frame,
 
 **Installed 2026-11-20.** HA's copy (`/homeassistant/packages/sunset.yaml`, written with the File
 editor add-on; HA is on port 80) is the repo's `sunset.yaml`. The scripts are in `/config/sunset/`:
-`sunset_frame_age.sh`, `sunset_nas_free.sh`, `sunset_camera_health.sh` and `sunset_ups.sh`. HA's copy
+`sunset_frame_age.sh`, `sunset_nas_free.sh`, `sunset_camera_health.sh`, `sunset_ups.sh` and
+`sunset_sky.sh` (from 2026-11-23). HA's copy
 adds the phone (`mobile_app_pixel_8`, from 2026-11-20) under every alert's `notifiers`; the repo keeps
 the placeholder. To update, copy the
 scripts over and re-make HA's `sunset.yaml` from the repo's (keeping any phone lines), check the
@@ -422,7 +442,7 @@ history before 2026-11-21.)
    Integrator Board XT). Then run `sudo rpiboot`. After a few seconds the eMMC shows up as a
    disk (`lsblk` on Linux; 29.1 GB on this module).
 2. **Flash.** Raspberry Pi Imager: choose that disk, Raspberry Pi OS Lite Bookworm 32-bit, hostname
-   `sunshine`, user `sunshine`, SSH with a key. This module has no Wi-Fi, so use Ethernet first.
+   `sunshine`, user `sunshine`, SSH with a key. This module has no Wi-Fi of its own; it runs on Ethernet.
    The 32-bit userland boots the 64-bit kernel (6.12.109-v8 was used).
 3. **Boot normally.** Unplug the USB cable, put the boot jumper back (check the board manual), power
    the board. `ssh sunshine@sunshine.local`, then `sudo apt update && sudo apt full-upgrade`.
@@ -444,13 +464,14 @@ history before 2026-11-21.)
 7. **Copy `pi/` to `~/sunset`**, flat, with `systemd/` as a subfolder: from the PC,
    `scp -r pi/* sunshine@sunshine.local:sunset/` (make the folder first), then
    `chmod +x ~/sunset/*.sh`. Restore `sunset.env` from `pi/hosts/cm4.env` plus the real `SITE_LAT` and `SITE_LON`.
-   It must set `CAM_NAME=cm4wide`, `CAMERA=i2c@0` and `ROTATION=0`, and `NETWATCH=1` if the Pi is
-   on the USB Wi-Fi dongle. For the second camera, `cp sunset2.env.example sunset2.env`
+   It must set `CAM_NAME=cm4wide`, `CAMERA=i2c@0`, `ROTATION=0`, `NETWATCH=1`, `CAMWATCH=1` and
+   `BRACKET=1` (all in `cm4.env`, which matched the live file on 2026-11-29 apart from the
+   coordinates, the NAS path and an unused `SAVE_RAW=0` line). For the second camera, `cp sunset2.env.example sunset2.env`
    (`CAM_NAME=cm4city`, `CAMERA=i2c@1`, its own `SETUP_ID` and night settings). The other values the CM4 has used (night shutter, white balance, `SETUP_ID`) are
    in `../changelog.md`.
-8. **Wi-Fi.** If the CM4 is on the dongle, join the network (`nmcli` or `raspi-config`). The dongle's
-   firmware is in the kept packages. Dongle details beyond "old Buffalo 2.4 GHz USB": not recorded,
-   check on the Pi.
+8. **Network.** Plug in Ethernet. For the Wi-Fi fallback, install the AIC8800D80 driver, firmware and
+   udev rule (section 5, "AIC8800 Wi-Fi dongle"), then join the network (`nmcli`). The modules are
+   built for kernel 6.12.109; a different kernel needs them rebuilt.
 9. **NAS login and mount.** Create `/etc/sunset-nas.cred` (root-only, section 3) and add the
    `/etc/fstab` line from section 3. Then `sudo mkdir -p /mnt/nas-camera`, run
    `sudo systemctl daemon-reload`, and check `ls /mnt/nas-camera/project_sunshine`. `NAS_TARGET` in
@@ -483,7 +504,7 @@ history before 2026-11-21.)
     frame is under `cm4wide/` on the NAS and not in `wide/`. Then `sudo systemctl start
     sunset-capture2.service`: `cam=cm4city`, `camera: i2c@1`, frames under `cm4city/`.
 16. **Start.** `sudo systemctl enable --now sunset-capture.timer sunset-sync.timer
-    sunset-dense.timer sunset-capture2.timer sunset-dense2.timer sunset-guard.timer`, and check
+    sunset-dense.timer sunset-capture2.timer sunset-dense2.timer sunset-guard.timer sunset-sky.timer`, and check
     `systemctl list-timers 'sunset*'`. Each camera has its own Home Assistant alerts (`cm4wide`,
     `cm4city`); they should stay quiet, or clear within about 75 minutes.
 17. **Record it.** Add a `changelog.md` entry: date, what was restored, the new `SETUP_ID` if it
@@ -500,8 +521,8 @@ overwrites without asking.
 sudo dd if=/dev/sdX of=sunshine-YYYYMMDD.img bs=4M status=progress conv=fsync
 sha256sum sunshine-YYYYMMDD.img > sunshine-YYYYMMDD.img.sha256
 xz -T0 sunshine-YYYYMMDD.img            # optional, saves space
-``` To
-restore, expose a blank or damaged eMMC the same way and `dd` the image onto it
+```
+To restore, expose a blank or damaged eMMC the same way and `dd` the image onto it
 (`xz -dc sunshine-YYYYMMDD.img.xz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync`). The image is the
 size of the whole eMMC (about 29 GB), so it needs a device at least that big. Then run steps 13 to
 16 of the `sunshine` list.

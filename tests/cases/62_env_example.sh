@@ -73,3 +73,5 @@ check "a credential file in a subfolder is ignored" ign pi/x/my.cred
 check "the example is not ignored" bash -c "! git -c safe.directory='*' -C '$GI' check-ignore -q --no-index pi/sunset.env.example"
 check "pi/hosts/cm4.env is not ignored" bash -c "! git -c safe.directory='*' -C '$GI' check-ignore -q --no-index pi/hosts/cm4.env"
 rm -rf "$GI"
+check "second camera gives way first when the disk fills" grep -qx 'LOW_PRIORITY_CAMERA=1' "$SRC/sunset2.env.example"
+check "the main camera is not low priority" bash -c "! grep -q '^LOW_PRIORITY_CAMERA=1' '$SRC/hosts/cm4.env'"

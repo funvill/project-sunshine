@@ -3,9 +3,9 @@
 `sunset-daily.py` turns each day's frames into a vertical video. It runs on a PC, from
 `tools/build_video.py` (see Running it). It was written as a Docker job for the NAS, but that was never
 scheduled, and the Docker image was removed on 2026-11-22. Every frame is on screen for 1/12 s, sunset
-included, so the 1-minute frames at sunrise and sunset slow the video down there. A full day of
-5-minute frames plus the 1-minute frames is roughly 288 + 230 frames, about 40 to 45 seconds
-(estimated, not yet measured on a full day). It only reads frames and writes to its own folder.
+included, so the 1-minute frames at sunset slow the video down there. A full day is 288 5-minute
+frames plus about 95 1-minute frames (94 a day in late November), about 32 seconds; the 07:30 start
+(`VIDEO_START_LOCAL`) makes it shorter. It only reads frames and writes to its own folder.
 
 Each video runs from dark to dark. It ends on the first frame after sunset where the sun is at least
 9° below the horizon, and the next video starts on the frame after that, so every frame appears once.

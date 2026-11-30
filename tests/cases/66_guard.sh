@@ -167,6 +167,18 @@ line 20 cm4city "dense window=sunset FAILED capture(empty jpg) rc=0 err=|"
 camwatch
 check "empty-JPEG failures count" grep -q 'systemctl reboot' "$STUB_CALLS"
 cam_env
+line 40 cm4city "FAILED capture (camera missing): CAMERA=i2c@1 matches 0 cameras"
+line 30 cm4city "FAILED capture (camera missing): CAMERA=i2c@1 matches 0 cameras"
+line 20 cm4city "FAILED capture (camera missing): CAMERA=i2c@1 matches 0 cameras"
+camwatch
+check "a camera missing from the bus counts" grep -q 'systemctl reboot' "$STUB_CALLS"
+cam_env
+line 40 cm4city "DISK 55% >= 50%: low-priority camera, nothing captured"
+line 30 cm4city "DISK 55% >= 50%: low-priority camera, nothing captured"
+line 20 cm4city "DISK 55% >= 50%: low-priority camera, nothing captured"
+camwatch
+check "a low-priority camera giving way to the disk doesn't count" sh -c "! grep -q reboot '$STUB_CALLS' 2>/dev/null"
+cam_env
 line 40 cm4city "FAILED publish cm4city_x.jpg err=No space left|"
 line 30 cm4city "FAILED publish cm4city_y.jpg err=No space left|"
 line 20 cm4city "FAILED publish cm4city_z.jpg err=No space left|"

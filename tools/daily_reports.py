@@ -17,9 +17,19 @@ import argparse, datetime, os, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
-# The main checkout (which holds the git-ignored hosts file), even when run from the worktree.
-REPO = Path(subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=HERE,
-                           capture_output=True, text=True, check=True).stdout.strip()).parent
+
+
+def main_checkout():
+    """The main checkout (which holds the git-ignored hosts file), even when run from the worktree.
+    Falls back to this file's own checkout if git can't answer, so the job can still log the error."""
+    try:
+        return Path(subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=HERE,
+                                   capture_output=True, text=True, check=True).stdout.strip()).parent
+    except (OSError, subprocess.CalledProcessError):
+        return HERE
+
+
+REPO = main_checkout()
 WORKTREE = REPO.parent / "project-sunshine-reports"
 PUSH_ACCOUNT = "funvill"
 AUTHOR = ["-c", "user.name=SWS-Chipkin", "-c", "user.email=sws-dev@chipkin.com"]
@@ -56,6 +66,9 @@ def main():
     except SystemExit as e:
         if e.code not in (None, 0):
             log(f"ERROR {e.code}")
+        raise
+    except BaseException as e:   # any other failure (a missing file, a full disk, a bug) is logged too
+        log(f"ERROR {type(e).__name__}: {e}")
         raise
 
 
