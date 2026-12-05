@@ -1,6 +1,6 @@
 {
  "camera": "cm4wide",
- "generated_utc": "2026-12-04T08:30:40Z",
+ "generated_utc": "2026-12-05T08:30:54Z",
  "days": [
   {
    "date": "2026-11-12",
@@ -942,6 +942,49 @@
     "fetched_utc": "2026-12-04T00:07Z"
    },
    "thumbnail": "thumbs/cm4wide/2026-12-03.jpg",
+   "thumbnail_note": null,
+   "camera": "cm4wide"
+  },
+  {
+   "date": "2026-12-04",
+   "weekday": "Fri",
+   "frames": {
+    "regular": 288,
+    "expected": 288,
+    "missing_slots": 0,
+    "dense": 94,
+    "bracket_pairs": 90,
+    "night": 137,
+    "largest_gap_min": 5.0
+   },
+   "pi": {
+    "cpu_max_c": 39.9,
+    "reboots": 0,
+    "throttled": [],
+    "outbox_max_files": 82,
+    "wifi_dbm_median": -40
+   },
+   "setup_ids": [
+    "cm4-window-4"
+   ],
+   "events": [],
+   "sunset_local": "17:14",
+   "sunset_bearing_deg": 236,
+   "sky": {
+    "score": 1,
+    "label": "grey",
+    "warm_sky_percent": 0.09
+   },
+   "weather": {
+    "cloud_pct": 97,
+    "low_pct": 29,
+    "mid_pct": 3,
+    "high_pct": 97,
+    "visibility_km": 14,
+    "precip_mm": 0.0,
+    "fetched_utc": "2026-12-05T00:07Z"
+   },
+   "thumbnail": "thumbs/cm4wide/2026-12-04.jpg",
    "thumbnail_note": null,
    "camera": "cm4wide"
   }
