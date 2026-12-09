@@ -40,8 +40,8 @@ was before 2026-11-22, with the pilot's early history, is the last section of `c
   - `camera_check.py` is the read-only health check behind the `camera-check` skill (use it when Steven asks
     to check the camera; hosts and NAS path in the git-ignored `tools/camera_check.hosts`).
   - `build_reports.py` rebuilds `reports/`: one row a day with a 100 px thumbnail of the sunset point, the sky
-    score and its graph, frames, forecast, Pi health and changelog events. A new `SETUP_ID` needs its horizon
-    row in `HORIZON_Y`.
+    score and its graph, frames, forecast, Pi health, the moon (phase, and when it is in frame after dark, from
+    `moon.py`) and changelog events. A new `SETUP_ID` needs its horizon row in `HORIZON_Y`.
   - `daily_reports.py` runs it every night at 01:30 from Windows Task Scheduler on the PC (task `Project Sunset
     daily report`, from 2026-11-29), in its own worktree `../project-sunshine-reports`, and pushes only
     `reports/` to `main` as SWS-Chipkin with the `funvill` token. Log `../project-sunshine-reports.log`. It

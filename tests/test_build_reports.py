@@ -219,6 +219,17 @@ class DaySummary(TempDir):
         for key in ("azimuth_deg", "elevation_deg", "nearest_sunset_utc", "minutes_from_sunset", "thumbnail_source"):
             self.assertNotIn(key, text)
 
+    def test_moon_phase_and_when_it_is_in_frame(self):
+        s = br.day_summary(self.frames.dir, dt.date(2026, 12, 14), CROP, events=[], sky_fn=lambda *a: None)
+        self.assertEqual(s["moon"]["phase"], "waxing crescent")
+        self.assertEqual(s["moon"]["lit_pct"], 29)
+        self.assertEqual(s["moon"]["in_frame"], ["20:35–22:40"])
+
+    def test_moon_without_a_calibration(self):
+        s = br.day_summary(self.frames.dir, dt.date(2026, 11, 1), CROP, events=[], sky_fn=lambda *a: None)
+        self.assertIsNone(s["moon"]["in_frame"])
+        self.assertIn("phase", s["moon"])
+
     def test_empty_day(self):
         s = br.day_summary(self.frames.dir, DAY, CROP, events=[], sky_fn=lambda *a: None)
         self.assertEqual(s["frames"]["regular"], 0)
@@ -305,6 +316,16 @@ class Page(unittest.TestCase):
     def test_text_is_escaped(self):
         html = br.render_html(self.days(), generated=dt.datetime(2026, 11, 18, tzinfo=UTC), camera="cm4wide")
         self.assertIn("&lt;b&gt;clear&lt;/b&gt; &amp; calm", html)
+
+    def test_moon_note(self):
+        days = self.days()
+        days[0]["moon"] = {"phase": "waxing gibbous", "lit_pct": 72, "in_frame": ["21:10–23:40"]}
+        days[1]["moon"] = {"phase": "new moon", "lit_pct": 1, "in_frame": []}
+        days[2]["moon"] = {"phase": "full moon", "lit_pct": 99, "in_frame": None}
+        html = br.render_html(days, generated=dt.datetime(2026, 11, 18, tzinfo=UTC), camera="cm4wide")
+        self.assertIn("Moon: waxing gibbous, 72% lit; in frame after dark 21:10–23:40", html)
+        self.assertIn("Moon: new moon, 1% lit; not in frame after dark", html)
+        self.assertIn("Moon: full moon, 99% lit</li>", html)
 
     def test_says_when_it_was_made(self):
         html = br.render_html(self.days(), generated=dt.datetime(2026, 11, 18, 22, 0, tzinfo=UTC), camera="cm4wide")

@@ -139,8 +139,8 @@ what is running. To check the Pi against the repo, compare `sha256sum ~/sunset/*
 | `pi/` | Everything that runs on the Pi: capture, sync, metadata, sun position, the evening sky score for the good-sunset notification, self-test, diagnostics page with focus peaking, systemd units. Copied flat into `~/sunset` | [Pi setup guide](docs/setup.md) |
 | `nas/` | The daily sunset video job (Python + ffmpeg), run on the PC by `tools/build_video.py`, and the camera's `crop.cm4wide.json` | [nas/README.md](nas/README.md) |
 | `experiments/` | Pilot experiment runner and the hourly weather log. Not part of production capture | Issue #3 |
-| `tools/` | PC-side helpers, no AI: `camera_check.py` (read-only health check of the Pi, cameras and NAS), `build_video.py` (builds one day's Instagram video and prints its sky score), `fuse_sunset.py` (merges the sunset bracket so the sunset isn't blown out), `build_reports.py` and `daily_reports.py` (the daily report, and the nightly job that rebuilds and pushes it), `issue_blur.py` (blurs the nearby buildings in images posted to issues), `fog_scan.py` (measures how clear each frame is, to find fog or condensation, #33; measuring only, no alert), `frames.py` (the frame-name helper they share) | [Building a video](#building-a-days-video-by-hand) |
-| `reports/` | A page of every day of the wide camera: the sunset point as a 100 px thumbnail, the sky score (with an SVG graph), frames taken and missed, the forecast at sunset, the Pi's health and the day's events. Made by `tools/build_reports.py`, rebuilt and pushed every night by `tools/daily_reports.py` | [Reports](#reports) |
+| `tools/` | PC-side helpers, no AI: `camera_check.py` (read-only health check of the Pi, cameras and NAS), `build_video.py` (builds one day's Instagram video and prints its sky score), `fuse_sunset.py` (merges the sunset bracket so the sunset isn't blown out), `build_reports.py` and `daily_reports.py` (the daily report, and the nightly job that rebuilds and pushes it), `issue_blur.py` (blurs the nearby buildings in images posted to issues), `fog_scan.py` (measures how clear each frame is, to find fog or condensation, #33; measuring only, no alert), `moon.py` (the moon's phase and when it is in frame, for the report), `frames.py` (the frame-name helper they share) | [Building a video](#building-a-days-video-by-hand) |
+| `reports/` | A page of every day of the wide camera: the sunset point as a 100 px thumbnail, the sky score (with an SVG graph), frames taken and missed, the forecast at sunset, the Pi's health, the moon and the day's events. Made by `tools/build_reports.py`, rebuilt and pushed every night by `tools/daily_reports.py` | [Reports](#reports) |
 | `homeassistant/` | The alerts (frame age, health, NAS space, UPS, good sunset), copied into Home Assistant by hand | [Pi setup guide](docs/setup.md#home-assistant-alert) |
 | `tests/` | Offline tests with a stubbed camera and NAS | Below |
 | `docs/` | Pi setup guide and hardware notes | [hardware notes](docs/hardware/README.md) |
@@ -216,7 +216,9 @@ One row a day, newest first: a 100 x 100 thumbnail of the point where the sun me
 frame nearest sunset whatever the weather (its column from the calibration in `nas/crop.cm4wide.json`, its
 row from `HORIZON_Y` in the script, the tower blur applied first), the sky score by the NAS job's own
 functions, the sunset time and bearing, frames taken and missed, the Open-Meteo forecast at sunset, the
-Pi's health from the frames' `System` blocks, and the `**Event:**` entries of that day in `changelog.md`.
+Pi's health from the frames' `System` blocks, the moon (its phase at 17:00, and the local times it is in
+the camera's frame after dark, from `tools/moon.py`: worked out, not seen, so cloud may hide it), and the
+`**Event:**` entries of that day in `changelog.md`.
 `reports/sky-scores.svg` is the score graph. A new camera position needs its horizon row added to
 `HORIZON_Y`, or its days get no thumbnail. Open the page through a local server
 (`python -m http.server --directory reports`) or a browser; GitHub shows HTML as source.

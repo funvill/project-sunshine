@@ -7,7 +7,8 @@ For each local (Vancouver) day it writes one row: a 100 x 100 thumbnail of the p
 sun meets the horizon at sunset (taken from the frame nearest sunset, whatever the weather, with
 the crop.json blur boxes applied first), the sky score worked out by the NAS job's own functions,
 the sunset time and bearing, how many frames were taken and missed, the forecast at sunset, the
-Pi's health and the day's events from changelog.md. Then the sky scores as an SVG graph.
+Pi's health, the moon's phase and when it is in frame after dark, and the day's events from
+changelog.md. Then the sky scores as an SVG graph.
 
 Output, all in --out (default reports/ in the repo):
     index.html           the page
@@ -41,6 +42,7 @@ daily = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(daily)
 sys.path.insert(0, str(HERE))
 import frames as framenames  # noqa: E402  (tools/frames.py)
+import moon  # noqa: E402  (tools/moon.py)
 
 # BC has been on UTC-7 all year since before the first frame (no fall back on 2026-11-01), so a fixed
 # offset is right for every day of the project, and doesn't depend on the machine's tzdata (2026a and
@@ -277,7 +279,7 @@ def day_summary(frames_dir, day, crop_config, events, sky_fn, weather_root=None)
            "frames": frame_stats(frames, counts, day), "pi": pi_stats(frames), "setup_ids": setups,
            "events": list(events or []), "sunset_local": None, "sunset_bearing_deg": None, "sky": None,
            "weather": None, "thumbnail": None, "thumbnail_note": None,
-           "thumbnail_source": None, "thumbnail_point": None}
+           "thumbnail_source": None, "thumbnail_point": None, "moon": moon_summary(crop_config, day)}
     if sunset is None:
         row["thumbnail_note"] = "no frames with sun data"
         return row
@@ -304,6 +306,26 @@ def day_summary(frames_dir, day, crop_config, events, sky_fn, weather_root=None)
     row["thumbnail_source"], row["thumbnail_point"] = near.jpg, list(point)
     row["blur"], row["blur_sigma"] = settings.get("blur") or [], settings.get("blur_sigma")
     return row
+
+
+def moon_summary(crop_config, day):
+    """The moon's phase at 17:00 local (about sunset) and the local times it is in this camera's
+    frame after dark (None without a calibration for the day). Computed, not seen: clouds may hide it."""
+    lit, waxing, name = moon.phase(dt.datetime(day.year, day.month, day.day, 17, tzinfo=VAN_TZ))
+    cal = daily.active_calibration(crop_config, day)
+    spans = None if cal is None else moon.in_view(day, cal)
+    return {"phase": name, "lit_pct": int(round(lit * 100)),
+            "in_frame": None if spans is None else ["%s–%s" % (a.astimezone(VAN_TZ).strftime("%H:%M"),
+                                                               b.astimezone(VAN_TZ).strftime("%H:%M"))
+                                                    for a, b in spans]}
+
+
+def moon_note(m):
+    text = "Moon: %s, %d%% lit" % (m["phase"], m["lit_pct"])
+    if m.get("in_frame") is None:
+        return text
+    return text + ("; in frame after dark " + ", ".join(m["in_frame"]) if m["in_frame"]
+                   else "; not in frame after dark")
 
 
 def public_day(row):
@@ -445,6 +467,8 @@ def render_row(d):
     setup = ", ".join(d.get("setup_ids") or []) or "–"
     if d.get("thumbnail") and d.get("thumbnail_note"):
         notes += "<li>%s</li>" % e(d["thumbnail_note"])
+    if d.get("moon"):
+        notes += "<li>%s</li>" % e(moon_note(d["moon"]))
     sunset = ("%s<br><span class=\"small muted\">%s°</span>" % (e(d["sunset_local"]), fmt(d.get("sunset_bearing_deg")))
               if d.get("sunset_local") else '<span class="muted">–</span>')
     return ('<tr%s><td class="t">%s</td><td><b>%s</b><br><span class="small muted">%s</span></td><td>%s</td>'
@@ -593,6 +617,7 @@ def main(argv=None):
               row["frames"]["regular"], row["frames"]["expected"], row["thumbnail"] or row["thumbnail_note"]))
     for day, row in cached.items():          # the changelog may have new events for old days
         row["events"] = events.get(dt.date.fromisoformat(day), [])
+        row["moon"] = moon_summary(crop_config, dt.date.fromisoformat(day))   # cheap, and old rows had none
     days = [cached[d.isoformat()] for d in all_days if d.isoformat() in cached]
     generated = dt.datetime.now(UTC)
     write_text(cache_path, json.dumps({"camera": args.camera, "generated_utc": generated.strftime("%Y-%m-%dT%H:%M:%SZ"),
