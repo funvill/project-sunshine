@@ -1,6 +1,6 @@
 {
  "camera": "cm4wide",
- "generated_utc": "2026-12-08T08:30:51Z",
+ "generated_utc": "2026-12-10T08:30:37Z",
  "days": [
   {
    "date": "2026-11-12",
@@ -43,7 +43,14 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-11-12.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waxing crescent",
+    "lit_pct": 12,
+    "in_frame": [
+     "18:45\u201319:10"
+    ]
+   }
   },
   {
    "date": "2026-11-13",
@@ -86,7 +93,14 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-11-13.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waxing crescent",
+    "lit_pct": 19,
+    "in_frame": [
+     "19:35\u201320:10"
+    ]
+   }
   },
   {
    "date": "2026-11-14",
@@ -129,7 +143,14 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-11-14.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waxing crescent",
+    "lit_pct": 27,
+    "in_frame": [
+     "20:15\u201321:20"
+    ]
+   }
   },
   {
    "date": "2026-11-15",
@@ -172,7 +193,14 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-11-15.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waxing crescent",
+    "lit_pct": 36,
+    "in_frame": [
+     "20:55\u201322:30"
+    ]
+   }
   },
   {
    "date": "2026-11-16",
@@ -222,7 +250,14 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-11-16.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "first quarter",
+    "lit_pct": 45,
+    "in_frame": [
+     "21:30\u201323:45"
+    ]
+   }
   },
   {
    "date": "2026-11-17",
@@ -260,7 +295,14 @@
    "weather": null,
    "thumbnail": "thumbs/cm4wide/2026-11-17.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waxing gibbous",
+    "lit_pct": 55,
+    "in_frame": [
+     "22:35\u201323:55"
+    ]
+   }
   },
   {
    "date": "2026-11-18",
@@ -295,7 +337,15 @@
    "weather": null,
    "thumbnail": "thumbs/cm4wide/2026-11-18.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waxing gibbous",
+    "lit_pct": 65,
+    "in_frame": [
+     "00:00\u201300:55",
+     "23:05\u201323:55"
+    ]
+   }
   },
   {
    "date": "2026-11-19",
@@ -332,7 +382,15 @@
    "weather": null,
    "thumbnail": "thumbs/cm4wide/2026-11-19.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waxing gibbous",
+    "lit_pct": 74,
+    "in_frame": [
+     "00:00\u201302:05",
+     "23:35\u201323:55"
+    ]
+   }
   },
   {
    "date": "2026-11-20",
@@ -384,7 +442,14 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-11-20.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waxing gibbous",
+    "lit_pct": 83,
+    "in_frame": [
+     "00:00\u201303:20"
+    ]
+   }
   },
   {
    "date": "2026-11-21",
@@ -427,7 +492,14 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-11-21.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waxing gibbous",
+    "lit_pct": 91,
+    "in_frame": [
+     "00:10\u201304:40"
+    ]
+   }
   },
   {
    "date": "2026-11-22",
@@ -470,7 +542,14 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-11-22.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waxing gibbous",
+    "lit_pct": 96,
+    "in_frame": [
+     "00:45\u201306:00"
+    ]
+   }
   },
   {
    "date": "2026-11-23",
@@ -513,7 +592,14 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-11-23.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "full moon",
+    "lit_pct": 99,
+    "in_frame": [
+     "01:25\u201307:25"
+    ]
+   }
   },
   {
    "date": "2026-11-24",
@@ -556,7 +642,14 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-11-24.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "full moon",
+    "lit_pct": 100,
+    "in_frame": [
+     "02:15\u201308:00"
+    ]
+   }
   },
   {
    "date": "2026-11-25",
@@ -599,7 +692,14 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-11-25.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "full moon",
+    "lit_pct": 97,
+    "in_frame": [
+     "03:15\u201308:00"
+    ]
+   }
   },
   {
    "date": "2026-11-26",
@@ -642,7 +742,14 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-11-26.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waning gibbous",
+    "lit_pct": 92,
+    "in_frame": [
+     "04:20\u201308:00"
+    ]
+   }
   },
   {
    "date": "2026-11-27",
@@ -685,7 +792,14 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-11-27.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waning gibbous",
+    "lit_pct": 84,
+    "in_frame": [
+     "05:30\u201308:00"
+    ]
+   }
   },
   {
    "date": "2026-11-28",
@@ -728,7 +842,14 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-11-28.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waning gibbous",
+    "lit_pct": 74,
+    "in_frame": [
+     "06:40\u201308:05"
+    ]
+   }
   },
   {
    "date": "2026-11-29",
@@ -771,7 +892,14 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-11-29.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waning gibbous",
+    "lit_pct": 64,
+    "in_frame": [
+     "07:50\u201308:05"
+    ]
+   }
   },
   {
    "date": "2026-11-30",
@@ -814,7 +942,12 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-11-30.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "last quarter",
+    "lit_pct": 53,
+    "in_frame": []
+   }
   },
   {
    "date": "2026-12-01",
@@ -857,7 +990,12 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-12-01.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waning crescent",
+    "lit_pct": 42,
+    "in_frame": []
+   }
   },
   {
    "date": "2026-12-02",
@@ -900,7 +1038,12 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-12-02.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waning crescent",
+    "lit_pct": 32,
+    "in_frame": []
+   }
   },
   {
    "date": "2026-12-03",
@@ -943,7 +1086,12 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-12-03.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waning crescent",
+    "lit_pct": 23,
+    "in_frame": []
+   }
   },
   {
    "date": "2026-12-04",
@@ -986,7 +1134,12 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-12-04.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waning crescent",
+    "lit_pct": 15,
+    "in_frame": []
+   }
   },
   {
    "date": "2026-12-05",
@@ -1029,7 +1182,12 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-12-05.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waning crescent",
+    "lit_pct": 9,
+    "in_frame": []
+   }
   },
   {
    "date": "2026-12-06",
@@ -1072,7 +1230,12 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-12-06.jpg",
    "thumbnail_note": null,
-   "camera": "cm4wide"
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "waning crescent",
+    "lit_pct": 4,
+    "in_frame": []
+   }
   },
   {
    "date": "2026-12-07",
@@ -1115,6 +1278,109 @@
    },
    "thumbnail": "thumbs/cm4wide/2026-12-07.jpg",
    "thumbnail_note": null,
+   "camera": "cm4wide",
+   "moon": {
+    "phase": "new moon",
+    "lit_pct": 1,
+    "in_frame": []
+   }
+  },
+  {
+   "date": "2026-12-08",
+   "weekday": "Tue",
+   "frames": {
+    "regular": 288,
+    "expected": 288,
+    "missing_slots": 0,
+    "dense": 94,
+    "bracket_pairs": 90,
+    "night": 167,
+    "largest_gap_min": 5.0
+   },
+   "pi": {
+    "cpu_max_c": 41.9,
+    "reboots": 0,
+    "throttled": [],
+    "outbox_max_files": 76,
+    "wifi_dbm_median": -46
+   },
+   "setup_ids": [
+    "cm4-window-4"
+   ],
+   "events": [],
+   "sunset_local": "17:13",
+   "sunset_bearing_deg": 235,
+   "sky": {
+    "score": 42,
+    "label": "some colour",
+    "warm_sky_percent": 7.77
+   },
+   "weather": {
+    "cloud_pct": 4,
+    "low_pct": 0,
+    "mid_pct": 0,
+    "high_pct": 4,
+    "visibility_km": 22,
+    "precip_mm": 0.0,
+    "fetched_utc": "2026-12-09T00:07Z"
+   },
+   "thumbnail": "thumbs/cm4wide/2026-12-08.jpg",
+   "thumbnail_note": null,
+   "moon": {
+    "phase": "new moon",
+    "lit_pct": 0,
+    "in_frame": []
+   },
+   "camera": "cm4wide"
+  },
+  {
+   "date": "2026-12-09",
+   "weekday": "Wed",
+   "frames": {
+    "regular": 288,
+    "expected": 288,
+    "missing_slots": 0,
+    "dense": 94,
+    "bracket_pairs": 90,
+    "night": 138,
+    "largest_gap_min": 5.0
+   },
+   "pi": {
+    "cpu_max_c": 40.9,
+    "reboots": 0,
+    "throttled": [],
+    "outbox_max_files": 86,
+    "wifi_dbm_median": -47
+   },
+   "setup_ids": [
+    "cm4-window-4"
+   ],
+   "events": [
+    "a fixed ghost in the `cm4wide` night sky, most likely a mark on the glass"
+   ],
+   "sunset_local": "17:13",
+   "sunset_bearing_deg": 235,
+   "sky": {
+    "score": 1,
+    "label": "grey",
+    "warm_sky_percent": 0.26
+   },
+   "weather": {
+    "cloud_pct": 100,
+    "low_pct": 100,
+    "mid_pct": 100,
+    "high_pct": 100,
+    "visibility_km": 3,
+    "precip_mm": 4.7,
+    "fetched_utc": "2026-12-10T00:07Z"
+   },
+   "thumbnail": "thumbs/cm4wide/2026-12-09.jpg",
+   "thumbnail_note": null,
+   "moon": {
+    "phase": "new moon",
+    "lit_pct": 1,
+    "in_frame": []
+   },
    "camera": "cm4wide"
   }
  ]
