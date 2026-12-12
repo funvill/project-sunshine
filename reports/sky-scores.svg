@@ -1,55 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1063 260" width="1063" height="260" role="img" aria-labelledby="t">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1064 260" width="1064" height="260" role="img" aria-labelledby="t">
 <title id="t">Sky score at sunset, one bar a day</title>
 <style>:root{--bg:#fcfcfa;--ink:#1f1f1f;--muted:#666;--grid:#e3e3df;--bar:#d9822b;--line:#7a7a7a}@media (prefers-color-scheme: dark){:root{--bg:#1b1b1d;--ink:#ececec;--muted:#a0a0a0;--grid:#333336;--bar:#f0a050;--line:#9a9a9a}}text{font:11px system-ui,sans-serif;fill:var(--muted)}.h{fill:var(--ink);font-size:13px}.bar{fill:var(--bar)}.grid{stroke:var(--grid)}.thr{stroke:var(--line);stroke-dasharray:4 3}.none{fill:none;stroke:var(--muted)}</style>
 <rect width="100%" height="100%" fill="var(--bg)"/>
 <text class="h" x="44" y="18">Sky score at sunset (0 to 100), wide camera</text>
-<line class="grid" x1="44" x2="943" y1="220.0" y2="220.0"/>
+<line class="grid" x1="44" x2="944" y1="220.0" y2="220.0"/>
 <text x="38" y="224.0" text-anchor="end">0</text>
-<line class="grid" x1="44" x2="943" y1="182.8" y2="182.8"/>
+<line class="grid" x1="44" x2="944" y1="182.8" y2="182.8"/>
 <text x="38" y="186.8" text-anchor="end">20</text>
-<line class="grid" x1="44" x2="943" y1="145.6" y2="145.6"/>
+<line class="grid" x1="44" x2="944" y1="145.6" y2="145.6"/>
 <text x="38" y="149.6" text-anchor="end">40</text>
-<line class="grid" x1="44" x2="943" y1="108.4" y2="108.4"/>
+<line class="grid" x1="44" x2="944" y1="108.4" y2="108.4"/>
 <text x="38" y="112.4" text-anchor="end">60</text>
-<line class="grid" x1="44" x2="943" y1="71.2" y2="71.2"/>
+<line class="grid" x1="44" x2="944" y1="71.2" y2="71.2"/>
 <text x="38" y="75.2" text-anchor="end">80</text>
-<line class="grid" x1="44" x2="943" y1="34.0" y2="34.0"/>
+<line class="grid" x1="44" x2="944" y1="34.0" y2="34.0"/>
 <text x="38" y="38.0" text-anchor="end">100</text>
-<line class="thr" x1="44" x2="943" y1="108.4" y2="108.4"/>
-<text x="949" y="112.4">posting threshold 60</text>
-<g><title>Nov 12: 48 (some colour)</title><rect class="bar" x="50.5" y="130.7" width="18" height="89.3" rx="2"/></g>
-<text x="59.5" y="236" text-anchor="middle">Nov 12</text>
-<g><title>Nov 13: 2 (grey)</title><rect class="bar" x="81.5" y="216.3" width="18" height="3.7" rx="2"/></g>
-<g><title>Nov 14: 2 (grey)</title><rect class="bar" x="112.5" y="216.3" width="18" height="3.7" rx="2"/></g>
-<g><title>Nov 15: 19 (grey)</title><rect class="bar" x="143.5" y="184.7" width="18" height="35.3" rx="2"/></g>
-<g><title>Nov 16: 71 (colourful)</title><rect class="bar" x="174.5" y="87.9" width="18" height="132.1" rx="2"/></g>
-<g><title>Nov 17: 41 (some colour)</title><rect class="bar" x="205.5" y="143.7" width="18" height="76.3" rx="2"/></g>
-<g><title>Nov 18: 27 (some colour)</title><rect class="bar" x="236.5" y="169.8" width="18" height="50.2" rx="2"/></g>
-<g><title>Nov 19: 31 (some colour)</title><rect class="bar" x="267.5" y="162.3" width="18" height="57.7" rx="2"/></g>
-<text x="276.5" y="236" text-anchor="middle">Nov 19</text>
-<g><title>Nov 20: 23 (some colour)</title><rect class="bar" x="298.5" y="177.2" width="18" height="42.8" rx="2"/></g>
-<g><title>Nov 21: 7 (grey)</title><rect class="bar" x="329.5" y="207.0" width="18" height="13.0" rx="2"/></g>
-<g><title>Nov 22: 3 (grey)</title><rect class="bar" x="360.5" y="214.4" width="18" height="5.6" rx="2"/></g>
-<g><title>Nov 23: 1 (grey)</title><rect class="bar" x="391.5" y="218.1" width="18" height="1.9" rx="2"/></g>
-<g><title>Nov 24: 3 (grey)</title><rect class="bar" x="422.5" y="214.4" width="18" height="5.6" rx="2"/></g>
-<g><title>Nov 25: 1 (grey)</title><rect class="bar" x="453.5" y="218.1" width="18" height="1.9" rx="2"/></g>
-<g><title>Nov 26: 84 (colourful)</title><rect class="bar" x="484.5" y="63.8" width="18" height="156.2" rx="2"/></g>
-<text x="493.5" y="236" text-anchor="middle">Nov 26</text>
-<g><title>Nov 27: 0 (grey)</title><rect class="bar" x="515.5" y="220.0" width="18" height="1.0" rx="2"/></g>
-<g><title>Nov 28: 26 (some colour)</title><rect class="bar" x="546.5" y="171.6" width="18" height="48.4" rx="2"/></g>
-<g><title>Nov 29: 1 (grey)</title><rect class="bar" x="577.5" y="218.1" width="18" height="1.9" rx="2"/></g>
-<g><title>Nov 30: 0 (grey)</title><rect class="bar" x="608.5" y="220.0" width="18" height="1.0" rx="2"/></g>
-<g><title>Dec 1: 1 (grey)</title><rect class="bar" x="639.5" y="218.1" width="18" height="1.9" rx="2"/></g>
-<g><title>Dec 2: 1 (grey)</title><rect class="bar" x="670.5" y="218.1" width="18" height="1.9" rx="2"/></g>
-<g><title>Dec 3: 0 (grey)</title><rect class="bar" x="701.5" y="220.0" width="18" height="1.0" rx="2"/></g>
-<text x="710.5" y="236" text-anchor="middle">Dec 3</text>
-<g><title>Dec 4: 1 (grey)</title><rect class="bar" x="732.5" y="218.1" width="18" height="1.9" rx="2"/></g>
-<g><title>Dec 5: 0 (grey)</title><rect class="bar" x="763.5" y="220.0" width="18" height="1.0" rx="2"/></g>
-<g><title>Dec 6: 1 (grey)</title><rect class="bar" x="794.5" y="218.1" width="18" height="1.9" rx="2"/></g>
-<g><title>Dec 7: 1 (grey)</title><rect class="bar" x="825.5" y="218.1" width="18" height="1.9" rx="2"/></g>
-<g><title>Dec 8: 42 (some colour)</title><rect class="bar" x="856.5" y="141.9" width="18" height="78.1" rx="2"/></g>
-<g><title>Dec 9: 1 (grey)</title><rect class="bar" x="887.5" y="218.1" width="18" height="1.9" rx="2"/></g>
-<g><title>Dec 10: 1 (grey)</title><rect class="bar" x="918.5" y="218.1" width="18" height="1.9" rx="2"/></g>
-<text x="927.5" y="236" text-anchor="middle">Dec 10</text>
+<line class="thr" x1="44" x2="944" y1="108.4" y2="108.4"/>
+<text x="950" y="112.4">posting threshold 60</text>
+<g><title>Nov 12: 48 (some colour)</title><rect class="bar" x="50.0" y="130.7" width="18" height="89.3" rx="2"/></g>
+<text x="59.0" y="236" text-anchor="middle">Nov 12</text>
+<g><title>Nov 13: 2 (grey)</title><rect class="bar" x="80.0" y="216.3" width="18" height="3.7" rx="2"/></g>
+<g><title>Nov 14: 2 (grey)</title><rect class="bar" x="110.0" y="216.3" width="18" height="3.7" rx="2"/></g>
+<g><title>Nov 15: 19 (grey)</title><rect class="bar" x="140.0" y="184.7" width="18" height="35.3" rx="2"/></g>
+<g><title>Nov 16: 71 (colourful)</title><rect class="bar" x="170.0" y="87.9" width="18" height="132.1" rx="2"/></g>
+<g><title>Nov 17: 41 (some colour)</title><rect class="bar" x="200.0" y="143.7" width="18" height="76.3" rx="2"/></g>
+<g><title>Nov 18: 27 (some colour)</title><rect class="bar" x="230.0" y="169.8" width="18" height="50.2" rx="2"/></g>
+<g><title>Nov 19: 31 (some colour)</title><rect class="bar" x="260.0" y="162.3" width="18" height="57.7" rx="2"/></g>
+<text x="269.0" y="236" text-anchor="middle">Nov 19</text>
+<g><title>Nov 20: 23 (some colour)</title><rect class="bar" x="290.0" y="177.2" width="18" height="42.8" rx="2"/></g>
+<g><title>Nov 21: 7 (grey)</title><rect class="bar" x="320.0" y="207.0" width="18" height="13.0" rx="2"/></g>
+<g><title>Nov 22: 3 (grey)</title><rect class="bar" x="350.0" y="214.4" width="18" height="5.6" rx="2"/></g>
+<g><title>Nov 23: 1 (grey)</title><rect class="bar" x="380.0" y="218.1" width="18" height="1.9" rx="2"/></g>
+<g><title>Nov 24: 3 (grey)</title><rect class="bar" x="410.0" y="214.4" width="18" height="5.6" rx="2"/></g>
+<g><title>Nov 25: 1 (grey)</title><rect class="bar" x="440.0" y="218.1" width="18" height="1.9" rx="2"/></g>
+<g><title>Nov 26: 84 (colourful)</title><rect class="bar" x="470.0" y="63.8" width="18" height="156.2" rx="2"/></g>
+<text x="479.0" y="236" text-anchor="middle">Nov 26</text>
+<g><title>Nov 27: 0 (grey)</title><rect class="bar" x="500.0" y="220.0" width="18" height="1.0" rx="2"/></g>
+<g><title>Nov 28: 26 (some colour)</title><rect class="bar" x="530.0" y="171.6" width="18" height="48.4" rx="2"/></g>
+<g><title>Nov 29: 1 (grey)</title><rect class="bar" x="560.0" y="218.1" width="18" height="1.9" rx="2"/></g>
+<g><title>Nov 30: 0 (grey)</title><rect class="bar" x="590.0" y="220.0" width="18" height="1.0" rx="2"/></g>
+<g><title>Dec 1: 1 (grey)</title><rect class="bar" x="620.0" y="218.1" width="18" height="1.9" rx="2"/></g>
+<g><title>Dec 2: 1 (grey)</title><rect class="bar" x="650.0" y="218.1" width="18" height="1.9" rx="2"/></g>
+<g><title>Dec 3: 0 (grey)</title><rect class="bar" x="680.0" y="220.0" width="18" height="1.0" rx="2"/></g>
+<text x="689.0" y="236" text-anchor="middle">Dec 3</text>
+<g><title>Dec 4: 1 (grey)</title><rect class="bar" x="710.0" y="218.1" width="18" height="1.9" rx="2"/></g>
+<g><title>Dec 5: 0 (grey)</title><rect class="bar" x="740.0" y="220.0" width="18" height="1.0" rx="2"/></g>
+<g><title>Dec 6: 1 (grey)</title><rect class="bar" x="770.0" y="218.1" width="18" height="1.9" rx="2"/></g>
+<g><title>Dec 7: 1 (grey)</title><rect class="bar" x="800.0" y="218.1" width="18" height="1.9" rx="2"/></g>
+<g><title>Dec 8: 42 (some colour)</title><rect class="bar" x="830.0" y="141.9" width="18" height="78.1" rx="2"/></g>
+<g><title>Dec 9: 1 (grey)</title><rect class="bar" x="860.0" y="218.1" width="18" height="1.9" rx="2"/></g>
+<g><title>Dec 10: 1 (grey)</title><rect class="bar" x="890.0" y="218.1" width="18" height="1.9" rx="2"/></g>
+<text x="899.0" y="236" text-anchor="middle">Dec 10</text>
+<g><title>Dec 11: 36 (some colour)</title><rect class="bar" x="920.0" y="153.0" width="18" height="67.0" rx="2"/></g>
 <text x="44" y="254">Circles: no score that day (no frames or too few around sunset).</text>
 </svg>
