@@ -1,6 +1,6 @@
 {
  "camera": "cm4wide",
- "generated_utc": "2026-12-13T08:30:38Z",
+ "generated_utc": "2026-12-14T08:30:39Z",
  "days": [
   {
    "date": "2026-11-12",
@@ -1527,6 +1527,56 @@
     "lit_pct": 13,
     "in_frame": [
      "19:35\u201320:20"
+    ]
+   },
+   "camera": "cm4wide"
+  },
+  {
+   "date": "2026-12-13",
+   "weekday": "Sun",
+   "frames": {
+    "regular": 288,
+    "expected": 288,
+    "missing_slots": 0,
+    "dense": 94,
+    "bracket_pairs": 90,
+    "night": 171,
+    "largest_gap_min": 5.0
+   },
+   "pi": {
+    "cpu_max_c": 38.0,
+    "reboots": 0,
+    "throttled": [],
+    "outbox_max_files": 82,
+    "wifi_dbm_median": -44
+   },
+   "setup_ids": [
+    "cm4-window-4"
+   ],
+   "events": [],
+   "sunset_local": "17:13",
+   "sunset_bearing_deg": 234,
+   "sky": {
+    "score": 1,
+    "label": "grey",
+    "warm_sky_percent": 0.17
+   },
+   "weather": {
+    "cloud_pct": 100,
+    "low_pct": 100,
+    "mid_pct": 100,
+    "high_pct": 27,
+    "visibility_km": 12,
+    "precip_mm": 0.4,
+    "fetched_utc": "2026-12-14T00:07Z"
+   },
+   "thumbnail": "thumbs/cm4wide/2026-12-13.jpg",
+   "thumbnail_note": null,
+   "moon": {
+    "phase": "waxing crescent",
+    "lit_pct": 21,
+    "in_frame": [
+     "20:05\u201321:30"
     ]
    },
    "camera": "cm4wide"
