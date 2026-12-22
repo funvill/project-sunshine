@@ -86,7 +86,7 @@ The one exception is `reports/thumbs/`: 100 x 100 crops of the sunset point, tow
     (`ROTATION=0`), centre about 272°, `SETUP_ID=cm4-window-4`. Calibrated on the sun's disc
     (`nas/crop.cm4wide.json`, f 1,880 px).
   - **CAM1 `cm4city`, the detailed downtown view:** Arducam UC-517 with the 6 mm lens, about 281°,
-    `SETUP_ID=cm4city-window-2`, settings from `~/sunset/sunset2.env` over `sunset.env`. The 16 mm lens
+    `SETUP_ID=cm4city-window-3`, settings from `~/sunset/sunset2.env` over `sunset.env`. The 16 mm lens
     can't reach infinity (most likely the 5 mm C-to-CS spacer is missing).
   - Both loose behind the glass with the **foam hood fitted** (Nov 20). The keyed mount is waiting on
     Steven's 3D printer (#35).

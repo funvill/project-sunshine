@@ -2,6 +2,14 @@
 
 The history of Project Sunset, newest first: every change (code, settings, hardware, including changes made only on a Pi, marked **Pi**) and every event that affects the record (outages and lost frames, power cuts, camera moves, weather that matters, good sunsets, solstices, the moon, milestones). Dates are Vancouver local time; times are given in UTC and Vancouver. Decisions and their reasons are in `CLAUDE.md`.
 
+## 2026-12-20
+
+- **Event: Steven cleaned the window, and `cm4city` was bumped.** Between the 19:50 and 19:55 UTC frames (11:50 and 11:55 am), `cm4city`'s view moved about 52 px left and 4 px down (about 0.8°), found by phase correlation against the frames before; it had not moved since at least Dec 18. Downtown is still between the two tower pairs. `cm4wide` didn't move (under 1 px). No slots lost: 288/288 on both cameras over the 24 h to 19:56 UTC. The cleaning made no measurable difference in daylight: the 19:50 and 19:55 frames, aligned, have the same sharpness, shadow level and haze on both cameras. Night frames on the evening after (04:00 and 06:00 UTC Dec 21) were too cloudy to tell whether the `cm4wide` night-sky ghost (Dec 9) is gone. `SETUP_ID` changed on Dec 21 (next entry).
+
+## 2026-12-21
+
+- **Pi: `cm4city`'s `SETUP_ID` is now `cm4city-window-3`** (Steven), for the bump during the window cleaning on Dec 20. Changed in `~/sunset/sunset2.env` at 05:53:43 UTC Dec 22 (9:53 pm), after checking the file was as deployed on Nov 29 (old copy `sunset2.env.bak-20261222-setupid`); nothing else changed and nothing was restarted. The first frame with it is `cm4city_20261222T055531Z`. Frames from 19:55 UTC Dec 20 to then have the new framing under the old ID. `pi/sunset2.env.example` and `CLAUDE.md` updated to match. `cm4wide` keeps `cm4-window-4`.
+
 ## 2026-12-09
 
 - **Event: a fixed ghost in the `cm4wide` night sky, most likely a mark on the glass** (Steven saw reflections at night; found about 07:30 UTC Dec 9, 12:30 am). A faint horseshoe-shaped ring, about 100 px across, right of the tallest tower (about x 2,220, y 930 of 4,056 x 3,040), with two small round blurs near it. It is in the same place in every night frame from Nov 19 to Dec 9, from dusk to after midnight, whatever the clouds do; it doesn't move with the scene and is lost only when lit cloud is brighter than it. It doesn't show by day, and `cm4city` has none. That points to something in front of the lens and far out of focus (a smudge or dried drops on the glass, or on the lens itself), lit by the city glow, not a lens ghost of a street light (which would sit opposite its light) or a light in the room (which would come and go). Not yet fixed: it needs the glass in front of `cm4wide` and the lens cleaned (Steven). If the hood is moved to do it, `SETUP_ID` changes.
