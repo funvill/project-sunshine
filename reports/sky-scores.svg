@@ -1,22 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1046 260" width="1046" height="260" role="img" aria-labelledby="t">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1064 260" width="1064" height="260" role="img" aria-labelledby="t">
 <title id="t">Sky score at sunset, one bar a day</title>
 <style>:root{--bg:#fcfcfa;--ink:#1f1f1f;--muted:#666;--grid:#e3e3df;--bar:#d9822b;--line:#7a7a7a}@media (prefers-color-scheme: dark){:root{--bg:#1b1b1d;--ink:#ececec;--muted:#a0a0a0;--grid:#333336;--bar:#f0a050;--line:#9a9a9a}}text{font:11px system-ui,sans-serif;fill:var(--muted)}.h{fill:var(--ink);font-size:13px}.bar{fill:var(--bar)}.grid{stroke:var(--grid)}.thr{stroke:var(--line);stroke-dasharray:4 3}.none{fill:none;stroke:var(--muted)}</style>
 <rect width="100%" height="100%" fill="var(--bg)"/>
 <text class="h" x="44" y="18">Sky score at sunset (0 to 100), wide camera</text>
-<line class="grid" x1="44" x2="926" y1="220.0" y2="220.0"/>
+<line class="grid" x1="44" x2="944" y1="220.0" y2="220.0"/>
 <text x="38" y="224.0" text-anchor="end">0</text>
-<line class="grid" x1="44" x2="926" y1="182.8" y2="182.8"/>
+<line class="grid" x1="44" x2="944" y1="182.8" y2="182.8"/>
 <text x="38" y="186.8" text-anchor="end">20</text>
-<line class="grid" x1="44" x2="926" y1="145.6" y2="145.6"/>
+<line class="grid" x1="44" x2="944" y1="145.6" y2="145.6"/>
 <text x="38" y="149.6" text-anchor="end">40</text>
-<line class="grid" x1="44" x2="926" y1="108.4" y2="108.4"/>
+<line class="grid" x1="44" x2="944" y1="108.4" y2="108.4"/>
 <text x="38" y="112.4" text-anchor="end">60</text>
-<line class="grid" x1="44" x2="926" y1="71.2" y2="71.2"/>
+<line class="grid" x1="44" x2="944" y1="71.2" y2="71.2"/>
 <text x="38" y="75.2" text-anchor="end">80</text>
-<line class="grid" x1="44" x2="926" y1="34.0" y2="34.0"/>
+<line class="grid" x1="44" x2="944" y1="34.0" y2="34.0"/>
 <text x="38" y="38.0" text-anchor="end">100</text>
-<line class="thr" x1="44" x2="926" y1="108.4" y2="108.4"/>
-<text x="932" y="112.4">posting threshold 60</text>
+<line class="thr" x1="44" x2="944" y1="108.4" y2="108.4"/>
+<text x="950" y="112.4">posting threshold 60</text>
 <g><title>Nov 12: 48 (some colour)</title><rect class="bar" x="48.0" y="130.7" width="10" height="89.3" rx="2"/></g>
 <text x="53.0" y="236" text-anchor="middle">Nov 12</text>
 <g><title>Nov 13: 2 (grey)</title><rect class="bar" x="66.0" y="216.3" width="10" height="3.7" rx="2"/></g>
@@ -73,5 +73,7 @@
 <g><title>Dec 28: 1 (grey)</title><rect class="bar" x="876.0" y="218.1" width="10" height="1.9" rx="2"/></g>
 <g><title>Dec 29: 1 (grey)</title><rect class="bar" x="894.0" y="218.1" width="10" height="1.9" rx="2"/></g>
 <g><title>Dec 30: 1 (grey)</title><rect class="bar" x="912.0" y="218.1" width="10" height="1.9" rx="2"/></g>
+<g><title>Dec 31: 6 (grey)</title><rect class="bar" x="930.0" y="208.8" width="10" height="11.2" rx="2"/></g>
+<text x="935.0" y="236" text-anchor="middle">Dec 31</text>
 <text x="44" y="254">Circles: no score that day (no frames or too few around sunset).</text>
 </svg>
